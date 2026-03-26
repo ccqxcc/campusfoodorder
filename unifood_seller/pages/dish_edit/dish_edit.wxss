@@ -1,0 +1,174 @@
+.container {
+  padding: 20rpx 0; /* 上下20, 左右0 */
+  background-color: #f8f8f8;
+  min-height: 100vh;
+}
+
+/* 在这里添加更多表单相关的样式 */
+.form-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin: 0 20rpx 20rpx; /* 上0，左右20，下20 */
+  overflow: hidden; /* 防止内部元素溢出圆角 */
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  font-size: 30rpx;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-item-label {
+  width: 180rpx;
+  color: #333;
+  margin-right: 20rpx;
+}
+
+.form-item-content {
+  flex: 1;
+  color: #333;
+}
+
+.form-item-content input,
+.form-item-content textarea {
+  width: 100%;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.form-item-content textarea {
+  min-height: 160rpx;
+  padding: 10rpx 0; /* 给textarea一点上下内边距 */
+  line-height: 1.6;
+}
+
+.placeholder-text {
+  color: #bbb;
+  font-size: 30rpx;
+}
+
+/* Textarea Item - 特殊处理，让label和textarea顶部对齐 */
+.form-item-textarea {
+  align-items: flex-start; /* 顶部对齐 */
+}
+.form-item-textarea .form-item-label {
+  padding-top: 10rpx; /* 调整label位置以更好对齐textarea的文字 */
+}
+
+/* 分类选择器样式 */
+.picker-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.icon-arrow-right {
+  font-size: 28rpx;
+  color: #bbb;
+}
+
+/* 图片上传区域 */
+.form-item-title {
+  font-size: 28rpx;
+  color: #666;
+  padding: 20rpx 30rpx;
+  background-color: #fff; /* 如果section有外边距，这个可以独立出来 */
+}
+
+.image-uploader {
+  padding: 30rpx;
+  background-color: #fff; /* 如果section有外边距，这个可以独立出来 */
+}
+
+.image-placeholder {
+  width: 200rpx;
+  height: 200rpx;
+  background-color: #f7f7f7;
+  border: 1rpx dashed #ddd;
+  border-radius: 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 26rpx;
+}
+
+.image-placeholder .iconfont {
+  font-size: 60rpx;
+  margin-bottom: 10rpx;
+}
+
+.image-preview-container {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+}
+
+.image-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: 8rpx;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: -15rpx;
+  right: -15rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remove-image-btn .iconfont {
+  font-size: 24rpx;
+}
+
+.image-upload-tips {
+  font-size: 24rpx;
+  color: #999;
+  padding: 0 30rpx 20rpx; /* 与 image-uploader 的 padding 对应 */
+  background-color: #fff;
+}
+
+/* 上下架状态 */
+.status-switch-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.submit-btn {
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 32rpx;
+  border-radius: 48rpx;
+  margin: 40rpx 30rpx 60rpx; /* 底部多一点间距 */
+  padding: 24rpx 0;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.submit-btn:active {
+  background-color: #e65a3e; /* 按下效果 */
+}
+
+/* iconfont 引入 (如果全局没有引入，或者需要特定页面的图标) */
+/* 假设已经有全局的 iconfont.wxss 或在 app.wxss 中引入 */
+.icon-arrow-right:before { content: "\e60e"; } /* 示例：右箭头 */
+.icon-add-image:before { content: "\e649"; }   /* 示例：添加图片 */
+.icon-close:before { content: "\e634"; }      /* 示例：关闭/删除 */ 

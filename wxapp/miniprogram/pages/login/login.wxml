@@ -1,0 +1,133 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="login-container">
+    <view class="logo-section">
+      <image class="logo" src="/images/wechat-pay.png" mode="aspectFit"></image>
+      <view class="title">校园外卖拼单</view>
+      <view class="subtitle">一起拼单，省钱又省心</view>
+    </view>
+
+    <view class="login-card">
+      <!-- 一、用户名密码登录 -->
+      <view class="section-title">用户名密码登录</view>
+      <text class="section-hint">需后端开启测试账号接口；生产环境请关闭 ENABLE_TEST_USER_PASSWORD_AUTH。</text>
+      <view class="form-item">
+        <view class="icon-wrap">
+          <text class="icon-text">用户</text>
+        </view>
+        <input
+          class="form-input"
+          value="{{testLoginUser}}"
+          placeholder="用户名（3～32 位字母数字下划线）"
+          bindinput="onTestLoginUserInput"
+          confirm-type="next"
+        />
+      </view>
+      <view class="form-item">
+        <view class="icon-wrap">
+          <text class="icon-text">密码</text>
+        </view>
+        <input
+          class="form-input"
+          password
+          value="{{testLoginPass}}"
+          placeholder="密码（至少 6 位）"
+          bindinput="onTestLoginPassInput"
+          bindconfirm="handleTestPasswordLogin"
+        />
+      </view>
+      <button
+        class="btn-primary"
+        bindtap="handleTestPasswordLogin"
+        loading="{{isLoading}}"
+        disabled="{{isLoading}}">
+        登录
+      </button>
+
+      <!-- 二、微信一键登录与注册新用户 -->
+      <view class="section-title section-title-spaced">微信一键登录</view>
+      <text class="section-desc">授权后将获取您的公开信息（昵称、头像等），用于完善会员资料。</text>
+      <button
+        wx:if="{{!isLoading}}"
+        class="btn-wechat"
+        bindtap="handleLogin">
+        <view class="btn-wechat-inner">
+          <image class="wechat-icon" src="/images/wechat-pay.png" mode="aspectFit"></image>
+          <text>微信一键登录</text>
+        </view>
+      </button>
+      <button wx:else class="btn-wechat btn-wechat-disabled" disabled="true">
+        <text>登录中...</text>
+      </button>
+
+      <view class="section-subtitle">注册新用户</view>
+      <text class="section-hint">使用用户名密码注册（与上方登录共用后端测试注册接口）。</text>
+      <view class="form-item">
+        <view class="icon-wrap">
+          <text class="icon-text">用户</text>
+        </view>
+        <input
+          class="form-input"
+          value="{{testRegUser}}"
+          placeholder="用户名"
+          bindinput="onTestRegUserInput"
+        />
+      </view>
+      <view class="form-item">
+        <view class="icon-wrap">
+          <text class="icon-text">密码</text>
+        </view>
+        <input
+          class="form-input"
+          password
+          value="{{testRegPass}}"
+          placeholder="密码"
+          bindinput="onTestRegPassInput"
+        />
+      </view>
+      <view class="form-item form-item-last">
+        <view class="icon-wrap">
+          <text class="icon-text">昵称</text>
+        </view>
+        <input
+          class="form-input"
+          value="{{testRegNickname}}"
+          placeholder="昵称（可选）"
+          bindinput="onTestRegNicknameInput"
+        />
+      </view>
+      <button
+        class="btn-outline"
+        bindtap="handleTestRegister"
+        loading="{{isLoading}}"
+        disabled="{{isLoading}}">
+        注册并登录
+      </button>
+
+      <!-- 三、测试账号 -->
+      <view class="section-title section-title-spaced">测试账号</view>
+      <text class="section-hint">本地保存的最近测试账号，可一键填入用户名或免密快速登录（仅开发联调）。</text>
+
+      <block wx:if="{{recentAccounts.length > 0}}">
+        <view class="subsection-label">最近登录的测试账号</view>
+        <picker
+          mode="selector"
+          range="{{recentAccounts}}"
+          range-key="displayLabel"
+          value="{{selectedRecentIndex}}"
+          bindchange="onRecentPickerChange">
+          <view class="picker-display">{{recentAccounts[selectedRecentIndex].displayLabel}}</view>
+        </picker>
+        <view class="test-row-btns">
+          <button class="btn-ghost" size="mini" bindtap="fillFromRecent">填入用户名</button>
+          <button class="btn-ghost" size="mini" bindtap="quickLoginFromRecent">快速登录</button>
+          <button class="btn-ghost btn-ghost-danger" size="mini" bindtap="clearRecentAccounts">清空记录</button>
+        </view>
+      </block>
+      <view wx:else class="empty-recent">暂无保存的测试账号，请先使用上方「用户名密码登录」或「注册」一次。</view>
+    </view>
+
+    <view class="agreement">
+      登录即表示您已同意<text class="link">用户协议</text>和<text class="link">隐私政策</text>
+    </view>
+  </view>
+</scroll-view>

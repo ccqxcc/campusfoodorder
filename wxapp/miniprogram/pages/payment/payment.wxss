@@ -1,0 +1,237 @@
+/* miniprogram/pages/payment/payment.wxss */
+.payment-container {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 90rpx 0;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.header {
+  background-color: #fff;
+  padding: 30rpx 40rpx;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #eee;
+  position: relative;
+}
+
+.back-button {
+  position: absolute;
+  left: 30rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-icon {
+  font-size: 40rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 600;
+  text-align: center;
+  flex: 1;
+}
+
+.order-info {
+  margin: 24rpx 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+  color: #333;
+}
+
+.order-card {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.05);
+}
+
+.order-items {
+  margin-bottom: 20rpx;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.order-item:last-child {
+  margin-bottom: 0;
+}
+
+.item-info {
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.item-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 6rpx;
+  display: block;
+}
+
+.item-desc {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
+
+.item-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.price {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.quantity {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 6rpx;
+}
+
+.divider {
+  height: 2rpx;
+  background-color: #f5f5f5;
+  margin: 20rpx 0;
+}
+
+.price-summary {
+  margin-bottom: 20rpx;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+.price-row:last-child {
+  margin-bottom: 0;
+}
+
+.discount {
+  color: #ff4d4f;
+}
+
+.final-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.highlight {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff4d4f;
+}
+
+.payment-methods {
+  margin: 0 30rpx 30rpx;
+}
+
+.methods-grid {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.05);
+}
+
+.method-item {
+  width: calc(33.33% - 20rpx);
+  height: 160rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #eee;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.3s;
+}
+
+.method-item.selected {
+  border-color: #ff4d4f;
+  background-color: rgba(255, 77, 79, 0.05);
+}
+
+.method-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 16rpx;
+}
+
+.method-name {
+  font-size: 24rpx;
+  color: #333;
+}
+
+.payment-action {
+  margin-top: auto;
+  padding: 30rpx;
+  background-color: #fff;
+  border-top: 1rpx solid #eee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.payment-button {
+  width: 100%;
+  height: 80rpx;
+  background-color: #ff4d4f;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 500;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+
+.lock-icon {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 10rpx;
+}
+
+.agreement-text {
+  font-size: 22rpx;
+  color: #999;
+  text-align: center;
+}
+
+.mock-notice {
+  font-size: 22rpx;
+  color: #ff4d4f;
+  text-align: center;
+  margin-top: 10rpx;
+}

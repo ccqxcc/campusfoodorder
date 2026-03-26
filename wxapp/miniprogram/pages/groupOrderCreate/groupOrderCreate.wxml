@@ -1,0 +1,89 @@
+<!--miniprogram/pages/groupOrderCreate/groupOrderCreate.wxml-->
+<view class="group-order-container">
+  <!-- 商品信息 -->
+  <view class="product-info">
+    <image class="product-image" src="{{productInfo.image}}" mode="aspectFill"></image>
+    <view class="product-details">
+      <text class="product-name">{{productInfo.name}}</text>
+      <text class="merchant-name">{{merchantInfo.name}}</text>
+      <view class="price-info">
+        <text class="price">¥{{productInfo.price}}</text>
+        <text class="original-price" wx:if="{{productInfo.originalPrice}}">¥{{productInfo.originalPrice}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 拼单设置 -->
+  <view class="group-settings">
+    <view class="section-title">拼单设置</view>
+    
+    <view class="setting-item">
+      <text class="setting-label">拼单人数</text>
+      <view class="people-selector">
+        <view class="people-option {{groupSize === 2 ? 'active' : ''}}" bindtap="selectGroupSize" data-size="2">2人</view>
+        <view class="people-option {{groupSize === 3 ? 'active' : ''}}" bindtap="selectGroupSize" data-size="3">3人</view>
+        <view class="people-option {{groupSize === 5 ? 'active' : ''}}" bindtap="selectGroupSize" data-size="5">5人</view>
+        <view class="people-option {{groupSize === 10 ? 'active' : ''}}" bindtap="selectGroupSize" data-size="10">10人</view>
+      </view>
+    </view>
+    
+    <view class="setting-item">
+      <text class="setting-label">拼单时限</text>
+      <view class="time-selector">
+        <view class="time-option {{timeLimit === 1 ? 'active' : ''}}" bindtap="selectTimeLimit" data-time="1">1小时</view>
+        <view class="time-option {{timeLimit === 2 ? 'active' : ''}}" bindtap="selectTimeLimit" data-time="2">2小时</view>
+        <view class="time-option {{timeLimit === 4 ? 'active' : ''}}" bindtap="selectTimeLimit" data-time="4">4小时</view>
+        <view class="time-option {{timeLimit === 24 ? 'active' : ''}}" bindtap="selectTimeLimit" data-time="24">24小时</view>
+      </view>
+    </view>
+    
+    <view class="setting-item">
+      <text class="setting-label">购买数量</text>
+      <view class="quantity-selector">
+        <view class="quantity-btn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="decreaseQuantity">-</view>
+        <text class="quantity">{{quantity}}</text>
+        <view class="quantity-btn" bindtap="increaseQuantity">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 备注信息 -->
+  <view class="remark-section">
+    <view class="section-title">备注信息</view>
+    <textarea class="remark-input" placeholder="填写备注信息（选填）" bindinput="onRemarkInput" value="{{remark}}"></textarea>
+  </view>
+
+  <!-- 分享设置 -->
+  <view class="share-settings">
+    <view class="section-title">分享设置</view>
+    <view class="setting-item">
+      <text class="setting-label">分享到微信群</text>
+      <switch checked="{{shareToGroup}}" bindchange="toggleShareToGroup"></switch>
+    </view>
+    <view class="setting-item">
+      <text class="setting-label">分享到朋友圈</text>
+      <switch checked="{{shareToTimeline}}" bindchange="toggleShareToTimeline"></switch>
+    </view>
+  </view>
+
+  <!-- 价格计算 -->
+  <view class="price-calculation">
+    <view class="calc-item">
+      <text>商品金额</text>
+      <text>¥{{totalProductPrice}}</text>
+    </view>
+    <view class="calc-item">
+      <text>拼单优惠</text>
+      <text class="discount">-¥{{discount}}</text>
+    </view>
+    <view class="calc-item total">
+      <text>实付金额</text>
+      <text class="final-price">¥{{finalPrice}}</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions">
+    <button class="create-btn" bindtap="createGroupOrder">创建拼单</button>
+  </view>
+</view>

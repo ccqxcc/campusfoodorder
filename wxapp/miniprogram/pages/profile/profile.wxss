@@ -1,0 +1,234 @@
+/* miniprogram/pages/profile/profile.wxss */
+page {
+  background-color: #f4f4f4; /* 更柔和的背景色 */
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.page-container {
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.userinfo-avatar {
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  border: 2rpx solid #eee;
+}
+
+.info-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.userinfo-nickname {
+  font-size: 36rpx;
+  color: #333333;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.user-details-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-id {
+  font-size: 24rpx;
+  color: #999999;
+  margin-right: 10rpx;
+}
+
+.edit-icon {
+  width: 32rpx;
+  height: 32rpx;
+  padding: 10rpx; /* 增大点击区域 */
+}
+
+.user-detail-item {
+  font-size: 24rpx;
+  color: #666666;
+  margin-top: 6rpx;
+}
+
+/* 登录提示 */
+.login-prompt {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  cursor: pointer;
+}
+
+.login-avatar-placeholder {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  background-color: #f0f0f0;
+}
+
+.login-text {
+  flex: 1;
+  font-size: 32rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+.login-arrow {
+  font-size: 32rpx;
+  color: #cccccc;
+}
+
+/* 通用卡片样式 */
+.section-card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 0 30rpx 30rpx; /* 顶部padding由header提供 */
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333333;
+}
+
+.view-all {
+  font-size: 26rpx;
+  color: #999999;
+  display: flex;
+  align-items: center;
+}
+
+.arrow {
+  font-family: sans-serif; /* 确保箭头样式 */
+  margin-left: 8rpx;
+  font-size: 28rpx;
+  color: #cccccc;
+}
+
+/* 订单区域 */
+.order-section .section-header {
+  margin-bottom: 30rpx; /* 订单区header下方间距稍大 */
+}
+
+.order-types {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+
+.order-type-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24rpx;
+  color: #555555;
+  width: 120rpx; /* 固定宽度，方便对齐 */
+  text-align: center;
+}
+
+.icon-wrapper {
+  position: relative;
+  margin-bottom: 12rpx;
+}
+
+.icon {
+  width: 56rpx;
+  height: 56rpx;
+}
+
+.badge {
+  position: absolute;
+  top: -10rpx;
+  right: -16rpx;
+  background-color: #fa5151;
+  color: white;
+  font-size: 20rpx;
+  border-radius: 18rpx;
+  min-width: 28rpx; /* 调整最小宽度 */
+  height: 28rpx;
+  line-height: 28rpx;
+  text-align: center;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  border: 2rpx solid #ffffff; /* 给角标一点白色描边 */
+}
+
+/* 菜单功能区域 */
+.menu-section {
+  padding-bottom: 10rpx; /* 调整底部padding */
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 24rpx;
+}
+
+.menu-name {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333333;
+}
+
+/* 退出登录按钮 */
+.logout-button-wrapper {
+  margin-top: 40rpx;
+}
+
+.logout-btn {
+  background-color: #ffffff;
+  color: #fa5151; /* 退出按钮用警示色 */
+  font-size: 30rpx;
+  font-weight: normal;
+  border-radius: 16rpx;
+  border: 1rpx solid #fde2e2; /* 淡红色边框 */
+  box-shadow: 0 4rpx 12rpx rgba(250, 81, 81, 0.1);
+}
+
+.logout-btn:active {
+  background-color: #fef6f6;
+}

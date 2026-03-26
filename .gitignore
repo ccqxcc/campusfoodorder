@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# 本地数据库（勿提交）
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+database_trae/instance/
+
+# 运行时 / 本机配置
+database_trae/uploads/
+database_trae/ngrok.exe
+database_trae/ngrok_url.txt
+e2e-report.json
+database_trae/e2e-report.json
+
+# 微信开发者工具（常含本机 appid）
+**/project.private.config.json
+
+# 备份与临时文件
+*.bak
+*.tmp
+*.swp
+*~
+
+# IDE / OS
+.idea/
+.vscode/
+*.sublime-*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node（若前端日后引入）
+node_modules/

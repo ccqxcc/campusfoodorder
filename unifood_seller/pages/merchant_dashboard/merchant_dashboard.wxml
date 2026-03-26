@@ -1,0 +1,101 @@
+<view class="dashboard-container">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar">
+    <view class="store-info">
+      <image class="store-avatar" src="{{merchantInfo.logo || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="store-detail">
+        <view class="store-name">{{merchantInfo.name || '商家名称'}}</view>
+        <view class="store-status {{merchantInfo.status ? 'status-open' : 'status-close'}}">
+          {{merchantInfo.status ? '营业中' : '休息中'}}
+        </view>
+      </view>
+    </view>
+    <view class="action-buttons">
+      <view class="switch-container">
+        <switch checked="{{merchantInfo.status}}" bindchange="toggleStatus" color="#ff6b4a" />
+        <text>{{merchantInfo.status ? '营业中' : '休息中'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日概览卡片 -->
+  <view class="section-title">今日概览</view>
+  <view class="stat-cards">
+    <view class="stat-card">
+      <view class="card-value">{{todayOrders || 0}}</view>
+      <view class="card-label">今日订单</view>
+      <text class="card-icon iconfont icon-order"></text>
+    </view>
+    <view class="stat-card">
+      <view class="card-value">¥{{todaySales || '0.00'}}</view>
+      <view class="card-label">今日销售额</view>
+      <text class="card-icon iconfont icon-money"></text>
+    </view>
+    <view class="stat-card">
+      <view class="card-value">{{deliveringOrders || 0}}</view>
+      <view class="card-label">已配送</view>
+      <text class="card-icon iconfont icon-delivery"></text>
+    </view>
+    <view class="stat-card">
+      <view class="card-value">{{pendingOrders || 0}}</view>
+      <view class="card-label">待接单</view>
+      <text class="card-icon iconfont icon-pending"></text>
+    </view>
+  </view>
+
+  <!-- 最新订单卡片 -->
+  <view class="section-title">最新订单</view>
+  <view class="latest-orders">
+    <block wx:if="{{latestOrders && latestOrders.length > 0}}">
+      <view class="order-card" wx:for="{{latestOrders}}" wx:key="id" bindtap="openLatestOrderInManage" data-id="{{item.id}}" data-status="{{item.status}}">
+        <view class="order-left">
+          <view class="order-no">订单号: {{item.order_no}}</view>
+          <view class="order-time">{{item.created_at}}</view>
+          <view class="order-items">{{item.items_desc}}</view>
+        </view>
+        <view class="order-right">
+          <view class="order-amount">¥{{item.total_price}}</view>
+          <view class="order-status {{item.status === 0 ? 'status-unpaid' : item.status === 1 ? 'status-pending' : (item.status === 2 || item.status === 3) ? 'status-delivering' : item.status === 4 ? 'status-completed' : 'status-cancelled'}}">{{item.status_text}}</view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty-data">
+      <image src="/images/empty-order.png" mode="aspectFit"></image>
+      <view>暂无订单数据</view>
+    </view>
+  </view>
+
+  <!-- 功能导航 -->
+  <view class="section-title">功能导航</view>
+  <view class="feature-grid">
+    <view class="feature-item" bindtap="goProfile">
+      <text class="feature-icon iconfont icon-profile"></text>
+      <text class="feature-text">商家资料</text>
+    </view>
+    <view class="feature-item" bindtap="goFood">
+      <text class="feature-icon iconfont icon-food"></text>
+      <text class="feature-text">菜品管理</text>
+    </view>
+    <view class="feature-item" bindtap="goOrder">
+      <text class="feature-icon iconfont icon-orders"></text>
+      <text class="feature-text">订单管理</text>
+    </view>
+    <view class="feature-item" bindtap="goStatistics">
+      <text class="feature-icon iconfont icon-statistics"></text>
+      <text class="feature-text">销售统计</text>
+    </view>
+    <view class="feature-item" bindtap="refreshData">
+      <text class="feature-icon iconfont icon-refresh"></text>
+      <text class="feature-text">刷新数据</text>
+    </view>
+    <view class="feature-item" bindtap="logout">
+      <text class="feature-icon iconfont icon-logout"></text>
+      <text class="feature-text">退出登录</text>
+    </view>
+  </view>
+
+  <!-- API配置按钮
+  <view class="api-config-container">
+    <button class="api-config-btn" bindtap="configApiUrl" size="mini" style="position: relative; left: 0rpx; top: -1006rpx">配置API</button>
+  </view> -->
+</view>

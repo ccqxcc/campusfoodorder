@@ -1,0 +1,214 @@
+/* miniprogram/pages/groupOrderCreate/groupOrderCreate.wxss */
+
+.group-order-container {
+  padding: 0 0 120rpx 0;
+  background-color: #f8f8f8;
+}
+
+/* 商品信息 */
+.product-info {
+  display: flex;
+  padding: 30rpx;
+  background-color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.product-image {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 8rpx;
+  margin-right: 24rpx;
+}
+
+.product-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.merchant-name {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.price-info {
+  display: flex;
+  align-items: center;
+}
+
+.price {
+  font-size: 36rpx;
+  color: #ff4d4f;
+  font-weight: bold;
+  margin-right: 12rpx;
+}
+
+.original-price {
+  font-size: 26rpx;
+  color: #999;
+  text-decoration: line-through;
+}
+
+/* 拼单设置 */
+.group-settings {
+  background-color: #fff;
+  padding: 0 30rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  padding: 30rpx 0 20rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+  margin-bottom: 20rpx;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.setting-label {
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 拼单人数选择器 */
+.people-selector, .time-selector {
+  display: flex;
+}
+
+.people-option, .time-option {
+  width: 100rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border: 1rpx solid #ddd;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #666;
+  margin-left: 20rpx;
+}
+
+.people-option.active, .time-option.active {
+  background-color: #ff4d4f;
+  color: #fff;
+  border-color: #ff4d4f;
+}
+
+/* 数量选择器 */
+.quantity-selector {
+  display: flex;
+  align-items: center;
+}
+
+.quantity-btn {
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border: 1rpx solid #ddd;
+  border-radius: 50%;
+  font-size: 28rpx;
+}
+
+.quantity-btn.disabled {
+  color: #ccc;
+  background-color: #f5f5f5;
+}
+
+.quantity {
+  width: 80rpx;
+  text-align: center;
+  font-size: 28rpx;
+}
+
+/* 备注信息 */
+.remark-section {
+  background-color: #fff;
+  padding: 0 30rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.remark-input {
+  width: 100%;
+  height: 160rpx;
+  border: 1rpx solid #eee;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+/* 分享设置 */
+.share-settings {
+  background-color: #fff;
+  padding: 0 30rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 价格计算 */
+.price-calculation {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 120rpx;
+}
+
+.calc-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.calc-item.total {
+  border-top: 1rpx solid #f5f5f5;
+  padding-top: 20rpx;
+  font-size: 32rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.discount {
+  color: #ff4d4f;
+}
+
+.final-price {
+  color: #ff4d4f;
+  font-size: 36rpx;
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 30rpx;
+  background-color: #fff;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.create-btn {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  background-color: #ff4d4f;
+  color: #fff;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+}

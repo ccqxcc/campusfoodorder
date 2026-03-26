@@ -1,0 +1,159 @@
+/* miniprogram/pages/allGroupOrders/allGroupOrders.wxss */
+.page-container {
+  background-color: #f7f8fa;
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+}
+
+/* 筛选条预留 */
+.filter-bar {
+  background-color: #fff;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #ebedf0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.group-order-list {
+  padding: 0 20rpx;
+}
+
+.group-order-item {
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.product-image {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 8rpx;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.product-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden; /* 防止文本溢出 */
+}
+
+.product-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 8rpx;
+}
+
+.merchant-name {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.price-info {
+  display: flex;
+  align-items: baseline;
+}
+
+.group-price {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff5050;
+  margin-right: 10rpx;
+}
+
+.original-price {
+  font-size: 24rpx;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.status-info {
+  display: flex;
+  flex-direction: column; /* 让剩余人数和时间上下排列 */
+  align-items: flex-end; /* 靠右对齐 */
+  font-size: 22rpx;
+  color: #ff5050;
+}
+
+.people-needed {
+  margin-bottom: 4rpx; /* 增加一点间距 */
+}
+
+.time-left {
+  color: #999;
+}
+
+.creator-info {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #888;
+  margin-top: 8rpx;
+}
+
+.creator-avatar {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+
+.creator-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.join-button {
+  align-self: flex-end; /* 按钮在右下角 */
+  background-color: #ff5050;
+  color: #fff;
+  border: none;
+  border-radius: 30rpx;
+  padding: 10rpx 24rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  margin-top: 10rpx; /* 与上方元素间距 */
+  line-height: 1.2; /* 调整行高避免文字显示不全 */
+}
+
+.load-more,
+.no-more-data,
+.initial-loading {
+  text-align: center;
+  padding: 20rpx 0;
+  color: #999;
+  font-size: 26rpx;
+}
+
+.initial-loading {
+  padding-top: 100rpx;
+}
+
+.empty-button {
+  margin-top: 20rpx;
+} 

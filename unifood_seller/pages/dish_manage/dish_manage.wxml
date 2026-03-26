@@ -1,0 +1,95 @@
+<view class="container">
+  <!-- 顶部操作栏 -->
+  <view class="action-bar">
+    <view class="category-filter">
+      <picker bindchange="onCategoryChange" value="{{categoryIndex}}" range="{{categories}}" range-key="name">
+        <view class="category-picker">
+          <text>{{categories[categoryIndex].name || '全部分类'}}</text>
+          <text class="iconfont icon-down"></text>
+        </view>
+      </picker>
+    </view>
+    <view class="action-buttons">
+      <button class="add-btn" bindtap="addCategory">
+        <text class="iconfont icon-category"></text>
+        <text>添加分类</text>
+      </button>
+      <button class="add-btn" bindtap="addDish">
+        <text class="iconfont icon-add"></text>
+        <text>添加菜品</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 分类管理区域 -->
+  <view class="category-management-section" wx:if="{{categories && categories.length > 1}}"> <!-- categories[0] 是 '全部分类', 所以 > 1 表示有真实分类 -->
+    <view class="section-title">分类快速管理</view>
+    <view class="category-list-admin">
+      <view class="category-item-admin" wx:for="{{categories}}" wx:if="{{item.id}}" wx:key="id"> <!-- wx:if="{{item.id}}" 跳过 '全部分类' -->
+        <text class="category-name-admin">{{item.name}}</text>
+        <view class="category-actions-admin">
+          <button size="mini" class="admin-btn edit-cat-btn" bindtap="editCategory" data-category='{{item}}'>编辑</button>
+          <button size="mini" class="admin-btn delete-cat-btn" bindtap="deleteCategory" data-id="{{item.id}}" data-name="{{item.name}}">删除</button>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{categories.length === 1}}" class="no-categories-admin-tip">暂无自定义分类，请点击上方"添加分类"按钮进行添加。</view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <view class="loading-text">加载中...</view>
+  </view>
+  
+  <!-- 错误状态 -->
+  <view wx:elif="{{error}}" class="error-container">
+    <text class="iconfont icon-error"></text>
+    <view class="error-text">{{error}}</view>
+    <button class="retry-btn" bindtap="loadDishes">重试</button>
+  </view>
+  
+  <!-- 菜品列表 -->
+  <view wx:elif="{{dishList && dishList.length > 0}}" class="dish-list">
+    <view class="dish-item" wx:for="{{dishList}}" wx:key="id">
+      <view class="dish-image-container">
+        <image src="{{item.image_url || item.image || '/images/default-dish.png'}}" 
+               mode="aspectFill" 
+               class="dish-image"
+               binderror="onImageError"
+               data-index="{{index}}"></image>
+        <view class="dish-status {{item.status === 1 ? 'status-online' : 'status-offline'}}">
+          {{item.status === 1 ? '已上架' : '已下架'}}
+        </view>
+      </view>
+      <view class="dish-info">
+        <view class="dish-header">
+          <view class="dish-name">{{item.name}}</view>
+          <view class="dish-price">¥{{item.price}}</view>
+        </view>
+        <view class="dish-category">{{item.category_name || '未分类'}}</view>
+        <view class="dish-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        <view class="dish-actions">
+          <switch checked="{{item.status === 1}}" bindchange="toggleDishStatus" data-id="{{item.id}}" color="#ff6b4a" />
+          <text>{{item.status === 1 ? '上架中' : '已下架'}}</text>
+          <view class="action-buttons">
+            <button class="action-btn" catchtap="editDish" data-dish="{{item}}">编辑</button>
+            <button class="action-btn delete" catchtap="deleteDish" data-id="{{item.id}}">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view wx:else class="empty-container">
+    <image src="/images/empty-dish.png" class="empty-image" mode="aspectFit"></image>
+    <view class="empty-text">暂无菜品数据</view>
+    <button class="add-first-btn" bindtap="addDish">添加第一个菜品</button>
+  </view>
+  
+  <!-- 返回按钮 -->
+  <view class="back-btn" bindtap="goToDashboard">
+    <text class="iconfont icon-back"></text>
+  </view>
+</view>

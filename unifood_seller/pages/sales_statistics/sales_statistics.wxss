@@ -1,0 +1,128 @@
+.container {
+  padding: 30rpx;
+}
+
+.loading, .error {
+  text-align: center;
+  margin-top: 200rpx;
+  color: #666;
+}
+
+.filter-section {
+  background-color: #fff;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.1);
+}
+
+.filter-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.filter-item:last-child {
+  border-bottom: none;
+}
+
+.picker-text {
+  color: #1aad19;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin: 30rpx 0 20rpx;
+  padding-left: 20rpx;
+  border-left: 8rpx solid #1aad19;
+}
+
+.overview-section, .popular-items-section {
+  margin-bottom: 40rpx;
+}
+
+.stat-card {
+  background-color: #fff;
+  border-radius: 10rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.1);
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  color: #666;
+}
+
+.stat-value {
+  color: #1aad19;
+  font-weight: bold;
+}
+
+.popular-list {
+  background-color: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.list-header {
+  display: flex;
+  background-color: #f7f7f7;
+  padding: 20rpx 15rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.list-item {
+  display: flex;
+  padding: 20rpx 15rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.col-rank {
+  width: 80rpx;
+  text-align: center;
+}
+
+.col-name {
+  flex: 1;
+}
+
+.col-count {
+  width: 100rpx;
+  text-align: center;
+}
+
+.col-amount {
+  width: 150rpx;
+  text-align: right;
+}
+
+.empty-tip {
+  text-align: center;
+  color: #999;
+  padding: 40rpx 0;
+}
+
+.back-btn {
+  margin-top: 50rpx;
+  background-color: #1aad19;
+  color: white;
+}

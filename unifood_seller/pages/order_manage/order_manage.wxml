@@ -1,0 +1,159 @@
+<view class="container">
+  <!-- 顶部状态过滤器 -->
+  <view class="filter-tabs">
+    <view 
+      wx:for="{{statusOptions}}" 
+      wx:key="value"
+      class="tab {{activeStatus === item.value ? 'active' : ''}}" 
+      bindtap="filterByStatus" 
+      data-status="{{item.value}}">
+      {{item.text}}
+    </view>
+  </view>
+
+  <!-- 日期筛选 -->
+  <view class="date-filter">
+    <view class="date-item">
+      <text>开始日期:</text>
+      <picker 
+        mode="date" 
+        value="{{dateStart}}" 
+        bindchange="onDateStartChange">
+        <view class="date-picker">{{dateStart || '请选择'}}</view>
+      </picker>
+    </view>
+    
+    <view class="date-item">
+      <text>结束日期:</text>
+      <picker 
+        mode="date" 
+        value="{{dateEnd}}" 
+        bindchange="onDateEndChange">
+        <view class="date-picker">{{dateEnd || '请选择'}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 接口返回的总条数；列表默认每页 10 条，勿把「本页条数」当成总数 -->
+  <view class="order-total-bar" wx:if="{{!error}}">
+    <text wx:if="{{loading && (!orderList || orderList.length === 0)}}" class="order-total-text">加载中…</text>
+    <block wx:else>
+      <text class="order-total-text">共 {{totalOrders}} 单</text>
+      <text wx:if="{{hasMore}}" class="order-total-hint">（上拉加载更多）</text>
+    </block>
+  </view>
+
+  <!-- 使用 scroll-view 实现局部滚动和加载更多 -->
+  <scroll-view 
+    scroll-y 
+    class="orders-scroll-area"
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-top="{{listScrollControlled ? listScrollTop : ''}}"
+    scroll-with-animation="{{false}}"
+    bindscroll="onOrderListScroll"
+    bindscrolltolower="onScrollToLower" 
+    lower-threshold="100">
+
+    <!-- 加载状态 -->
+    <view wx:if="{{loading && (!orderList || orderList.length === 0)}}" class="loading-container">
+      <view class="loading-spinner"></view>
+      <view class="loading-text">加载中...</view>
+    </view>
+    
+    <!-- 错误状态 -->
+    <view wx:elif="{{error}}" class="error-container">
+      <text class="iconfont icon-error"></text>
+      <view class="error-text">{{error}}</view>
+      <button class="retry-btn" bindtap="loadOrders">重试</button>
+    </view>
+    
+    <!-- 订单列表（用 block 包裹使 order-item 成为 scroll-view 直接子节点，scroll-into-view 才生效） -->
+    <block wx:elif="{{orderList && orderList.length > 0}}">
+      <view
+        class="order-item {{focusOrderId == item.id ? 'order-item--focus' : ''}}"
+        id="order-{{item.id}}"
+        wx:for="{{orderList}}"
+        wx:key="id"
+        bindtap="viewOrderDetail"
+        data-id="{{item.id}}">
+        <view class="order-header">
+          <view class="order-no">订单号：{{item.order_no}}</view>
+          <!-- 后端 status: 0:待支付 1:待接单 2:已接单 3:已配送 4:已完成 5:已取消 -->
+          <view class="order-status status-{{item.status}}">
+            {{item.status_text || (item.status == 0 ? '待支付' : item.status == 1 ? '待接单' : item.status == 2 ? '已接单' : item.status == 3 ? '已配送' : item.status == 4 ? '已完成' : item.status == 5 ? '已取消' : '未知状态')}}
+          </view>
+        </view>
+        
+        <view class="order-info">
+          <view class="info-row">
+            <view class="info-label">下单时间：</view>
+            <!-- Assuming created_at is the field name from API -->
+            <view class="info-value">{{item.created_at || item.create_time}}</view>
+          </view>
+          
+          <view class="info-row">
+            <view class="info-label">顾客：</view>
+            <!-- API provides user_info.nickname -->
+            <view class="info-value">{{item.user_info.nickname || '未知用户'}}</view>
+          </view>
+          
+          <!-- Display order items if available in the list response -->
+          <view class="info-row" wx:if="{{item.items && item.items.length > 0}}">
+            <view class="info-label">订单内容：</view>
+            <view class="info-value">
+              <text wx:for="{{item.items}}" wx:for-item="foodItem" wx:key="food_id">
+                {{foodItem.food_name || foodItem.name}}×{{foodItem.quantity}}{{index < item.items.length-1 ? '、' : ''}}
+              </text>
+            </view>
+          </view>
+          
+          <view class="info-row">
+            <view class="info-label">金额：</view>
+            <view class="info-value price">¥{{item.total_price}}</view> <!-- API provides total_price -->
+          </view>
+          
+          <view wx:if="{{item.is_group_order}}" class="group-order-tag">拼单</view>
+        </view>
+        
+        <view class="order-footer">
+          <!-- 后端 status: 1=待接单 2=已接单 3=已配送 4=已完成 5=已取消 -->
+          <button 
+            class="action-btn accept" 
+            catchtap="acceptOrder" 
+            data-id="{{item.id}}" 
+            wx:if="{{item.status == 1}}">接单</button>
+            
+          <button 
+            class="action-btn reject" 
+            catchtap="rejectOrder" 
+            data-id="{{item.id}}" 
+            wx:if="{{item.status == 1}}">拒绝</button>
+
+          <button 
+            class="action-btn complete" 
+            catchtap="completeOrder" 
+            data-id="{{item.id}}" 
+            wx:if="{{item.status == 2}}">已配送</button>
+            
+          <button 
+            class="action-btn detail" 
+            catchtap="viewOrderDetail" 
+            data-id="{{item.id}}">详情</button>
+        </view>
+      </view>
+
+      <!-- 底部加载更多 (within scroll-view) -->
+      <view class="load-more-indicator" wx:if="{{loadingMore}}">
+        <view class="loading-spinner-small"></view>加载中...
+      </view>
+      <view class="no-more-indicator" wx:elif="{{!hasMore && orderList.length > 0}}">已经到底啦</view>
+    </block>
+    
+    <!-- 空状态 (within scroll-view) -->
+    <view wx:elif="{{!loading && (!orderList || orderList.length === 0) && !error}}" class="empty-container">
+      <image src="/images/empty-order.png" class="empty-image" mode="aspectFit"></image>
+      <view class="empty-text">暂无相关订单</view>
+    </view>
+
+  </scroll-view> <!-- End of scroll-view -->
+</view>

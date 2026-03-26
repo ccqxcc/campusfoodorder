@@ -1,0 +1,80 @@
+<!--miniprogram/pages/search/search.wxml-->
+<view class="search-container">
+  <!-- 搜索框 -->
+  <view class="search-header">
+    <view class="search-input-wrap">
+      <icon type="search" size="16" color="#999"></icon>
+      <input class="search-input" placeholder="搜索商家、商品" confirm-type="search" value="{{keyword}}" bindinput="onInputChange" bindconfirm="onSearch"></input>
+      <icon wx:if="{{keyword}}" type="clear" size="16" color="#999" bindtap="clearKeyword"></icon>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <!-- 搜索历史 -->
+  <view class="search-history" wx:if="{{!keyword && searchHistory.length > 0}}">
+    <view class="history-header">
+      <text class="history-title">搜索历史</text>
+      <text class="clear-history" bindtap="clearHistory">清除</text>
+    </view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{searchHistory}}" wx:key="index" bindtap="useHistoryKeyword" data-keyword="{{item}}">
+        <text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 热门搜索 -->
+  <view class="hot-search" wx:if="{{!keyword}}">
+    <view class="hot-title">热门搜索</view>
+    <view class="hot-list">
+      <view class="hot-item" wx:for="{{hotKeywords}}" wx:key="index" bindtap="useHistoryKeyword" data-keyword="{{item}}">
+        <text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results" wx:if="{{keyword && searchResults.length > 0}}">
+    <view class="result-tabs">
+      <view class="tab {{activeTab === 'merchant' ? 'active' : ''}}" bindtap="switchTab" data-tab="merchant">商家</view>
+      <view class="tab {{activeTab === 'product' ? 'active' : ''}}" bindtap="switchTab" data-tab="product">商品</view>
+    </view>
+    
+    <!-- 商家搜索结果 -->
+    <view class="merchant-results" wx:if="{{activeTab === 'merchant'}}">
+      <view class="merchant-item" wx:for="{{merchantResults}}" wx:key="id" bindtap="navigateToMerchant" data-id="{{item.id}}">
+        <image class="merchant-image" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="merchant-info">
+          <text class="merchant-name">{{item.name}}</text>
+          <view class="merchant-rating">
+            <text class="rating-score">{{item.rating}}</text>
+            <text class="rating-count">{{item.ratingCount}}条评价</text>
+          </view>
+          <text class="merchant-desc">{{item.description}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 商品搜索结果 -->
+    <view class="product-results" wx:if="{{activeTab === 'product'}}">
+      <view class="product-item" wx:for="{{productResults}}" wx:key="id" bindtap="navigateToProduct" data-id="{{item.id}}" data-merchant-id="{{item.merchantId}}">
+        <image class="product-image" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="merchant-name">{{item.merchantName}}</text>
+          <view class="product-price-row">
+            <text class="product-price">¥{{item.price}}</text>
+            <text class="product-sold">已售{{item.soldCount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无搜索结果 -->
+  <view class="no-result" wx:if="{{keyword && searchResults.length === 0}}">
+    <image class="no-result-image" src="/images/no-result.png"></image>
+    <text class="no-result-text">没有找到相关结果</text>
+    <text class="no-result-tip">换个关键词试试吧</text>
+  </view>
+</view>

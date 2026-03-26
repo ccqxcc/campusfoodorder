@@ -1,0 +1,357 @@
+.container {
+  padding: 30rpx 30rpx 120rpx;
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 固定高度后 scroll-view 内部滚动，scroll-into-view / scroll-top 才能正确定位到靠后的订单 */
+.orders-scroll-area {
+  height: calc(100vh - 480rpx);
+  min-height: 360rpx;
+  box-sizing: border-box;
+}
+
+/* 过滤标签 */
+.filter-tabs {
+  display: flex;
+  background-color: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  position: relative;
+}
+
+.tab.active {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: var(--primary-color);
+  border-radius: 2rpx;
+}
+
+/* 搜索框 */
+.search-box {
+  margin-bottom: 20rpx;
+}
+
+.search-input {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.search-input .iconfont {
+  color: var(--text-placeholder);
+  margin-right: 16rpx;
+}
+
+.search-input input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.icon-clear {
+  color: var(--text-placeholder);
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid rgba(255, 107, 74, 0.1);
+  border-left: 4rpx solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.error-container .iconfont {
+  font-size: 80rpx;
+  color: var(--danger-color);
+  margin-bottom: 20rpx;
+}
+
+.error-text {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  margin-bottom: 30rpx;
+}
+
+.retry-btn {
+  background-color: var(--primary-color);
+  color: #fff;
+  font-size: 28rpx;
+  padding: 16rpx 40rpx;
+  border-radius: 40rpx;
+}
+
+.order-item {
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.order-item--focus {
+  box-shadow: 0 0 0 3rpx rgba(255, 107, 74, 0.45);
+  background-color: #fff8f6;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.order-no {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.order-status {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.status-1 {
+  background-color: rgba(230, 162, 60, 0.1);
+  color: var(--warning-color);
+}
+
+.status-2 {
+  background-color: rgba(0, 122, 255, 0.1);
+  color: #007aff;
+}
+
+.status-3 {
+  background-color: rgba(103, 194, 58, 0.1);
+  color: var(--success-color);
+}
+
+.status-4 {
+  background-color: rgba(144, 147, 153, 0.1);
+  color: var(--info-color);
+}
+
+.order-info {
+  padding: 20rpx 0;
+  position: relative;
+}
+
+.info-row {
+  display: flex;
+  margin-bottom: 12rpx;
+  font-size: 26rpx;
+}
+
+.info-label {
+  color: var(--text-secondary);
+  width: 160rpx;
+}
+
+.info-value {
+  flex: 1;
+  color: var(--text-main);
+}
+
+.info-value.price {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.group-order-tag {
+  position: absolute;
+  top: 20rpx;
+  right: 0;
+  background-color: rgba(255, 107, 74, 0.1);
+  color: var(--primary-color);
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 16rpx;
+}
+
+.order-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+
+.action-btn {
+  font-size: 24rpx;
+  padding: 0 24rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  background-color: var(--primary-color);
+  color: #fff;
+  border-radius: 30rpx;
+  margin-left: 20rpx;
+  min-width: 120rpx;
+}
+
+.action-btn.cancel {
+  background-color: #fff;
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.action-btn.detail {
+  background-color: #fff;
+  color: var(--primary-color);
+  border: 1rpx solid var(--primary-color);
+}
+
+/* 加载更多 */
+.load-more, .no-more {
+  text-align: center;
+  padding: 30rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.loading-more {
+  display: inline-block;
+  position: relative;
+  padding-left: 40rpx;
+}
+
+.loading-more::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -8rpx;
+  width: 30rpx;
+  height: 30rpx;
+  border: 3rpx solid rgba(255, 107, 74, 0.2);
+  border-top: 3rpx solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* 空状态 */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.empty-image {
+  width: 240rpx;
+  height: 240rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+/* 返回按钮 */
+.back-btn {
+  position: fixed;
+  bottom: 40rpx;
+  right: 40rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background-color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+.back-btn .iconfont {
+  font-size: 44rpx;
+  color: var(--primary-color);
+}
+
+/* 列表总条数（与首页概览一致；本页仅分页展示） */
+.order-total-bar {
+  padding: 16rpx 8rpx 20rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.order-total-text {
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.order-total-hint {
+  margin-left: 8rpx;
+  color: var(--text-placeholder);
+  font-size: 24rpx;
+}
+
+/* 添加图标 */
+.icon-search:before {
+  content: "\e62a";
+}
+
+.icon-clear:before {
+  content: "\e62b";
+}
+
+.icon-error:before {
+  content: "\e64d";
+}
+
+.icon-back:before {
+  content: "\e625";
+}

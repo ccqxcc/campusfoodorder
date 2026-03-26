@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/index/index",
+    "pages/logs/logs",
+    "pages/merchantDetail/merchantDetail",
+    "pages/search/search",
+    "pages/groupOrderCreate/groupOrderCreate",
+    "pages/payment/payment",
+    "pages/myOrders/myOrders",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/groupOrderDetail/groupOrderDetail",
+    "pages/merchantList/merchantList",
+    "pages/address/address",
+    "pages/addressEdit/addressEdit",
+    "pages/favorites/favorites",
+    "pages/allGroupOrders/allGroupOrders"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "Weixin",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "images/tabbar/home.png",
+        "selectedIconPath": "images/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/merchantList/merchantList",
+        "text": "商家",
+        "iconPath": "images/tabbar/merchant.png",
+        "selectedIconPath": "images/tabbar/merchant-active.png"
+      },
+
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tabbar/profile.png",
+        "selectedIconPath": "images/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userInfo": {
+      "desc": "您的用户信息将用于登录和完善会员资料"
+    }
+  }
+}

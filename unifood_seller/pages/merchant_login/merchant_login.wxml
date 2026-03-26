@@ -1,0 +1,152 @@
+<view class="login-container">
+  <view class="logo-section">
+    <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="title">商家服务中心</view>
+    <view class="subtitle">校园外卖拼单平台</view>
+  </view>
+
+  <view class="login-card">
+    <!-- 服务器状态提示 -->
+    <view class="server-status {{serverStatus.isAvailable ? 'server-ok' : 'server-error'}}">
+      <view class="status-dot"></view>
+      <text wx:if="{{serverStatus.checking}}">正在检查服务器连接...</text>
+      <text wx:elif="{{serverStatus.isAvailable}}">服务器连接正常</text>
+      <text wx:else>服务器连接异常，请联系管理员</text>
+      <text class="server-check" bindtap="checkServerStatus">重新检查</text>
+      <text class="server-config" bindtap="configApiUrl">配置</text>
+    </view>
+    
+    <!-- 错误信息提示 -->
+    <view class="error-container" wx:if="{{errorMsg}}">
+      <view class="error-title">
+        <text class="error-icon">⚠️</text> 
+        <text>{{errorMsg}}</text>
+        <text class="debug-toggle" bindtap="toggleDebugInfo">{{showDebugInfo ? '隐藏详情' : '查看详情'}}</text>
+      </view>
+      <view class="error-content" wx:if="{{showDebugInfo}}">
+        <text selectable="true">{{debug.lastError || '无详细信息'}}</text>
+        <view class="api-info">
+          <text>API地址: {{debug.apiBaseUrl}}</text>
+          <view class="api-config-btn" bindtap="configApiUrl">修改API</view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 用户名密码登录 -->
+    <view class="section-title">用户名密码登录</view>
+    <view class="form-item">
+      <view class="icon-container">
+        <text class="iconfont icon-user"></text>
+      </view>
+      <input 
+        value="{{username}}" 
+        bindinput="inputUsername" 
+        placeholder="请输入用户名" 
+        bindconfirm="passwordLogin" />
+    </view>
+    <view class="form-item">
+      <view class="icon-container">
+        <text class="iconfont icon-lock"></text>
+      </view>
+      <input 
+        value="{{password}}" 
+        bindinput="inputPassword" 
+        type="password" 
+        placeholder="请输入密码" 
+        bindconfirm="passwordLogin" />
+    </view>
+    <button 
+      class="login-btn password-login-btn" 
+      bindtap="passwordLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}">
+      用户名密码登录
+    </button>
+    
+    <!-- 微信登录（需商家ID关联） -->
+    <view class="section-title">微信一键登录</view>
+    <view class="form-item">
+      <view class="icon-container">
+        <text class="iconfont icon-building"></text>
+      </view>
+      <input 
+        value="{{merchantId}}" 
+        bindinput="inputMerchantId" 
+        placeholder="请输入商家ID（首次微信登录需填写）" 
+        type="number" />
+    </view>
+    
+    <button 
+      class="login-btn" 
+      bindtap="wxLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}">
+      微信一键登录
+    </button>
+    
+    <button 
+      class="register-btn" 
+      bindtap="goRegister"
+      disabled="{{loading}}">
+      注册新商家账户
+    </button>
+    
+    <view class="tips">
+      提示: 已注册商家可用用户名密码登录；微信登录需先关联商家ID
+    </view>
+    
+    <view class="register-tip" bindtap="goRegister">
+      还没有商家账户？<text class="highlight">立即注册</text>
+    </view>
+    
+    <!-- 调试区域 -->
+    <view class="debug-section" wx:if="{{showDebugInfo}}">
+      <view class="debug-title">调试信息</view>
+      
+      <view class="debug-item">
+        <text class="debug-label">API地址:</text>
+        <text class="debug-value" selectable="true">{{debug.apiBaseUrl}}</text>
+        <view class="debug-action-btn" bindtap="configApiUrl">修改</view>
+      </view>
+      
+      <view class="debug-item">
+        <text class="debug-label">服务器状态:</text>
+        <text class="debug-value">{{serverStatus.isAvailable ? '可用' : '不可用'}} ({{serverStatus.lastChecked || '未检查'}})</text>
+      </view>
+      
+      <view class="debug-item" wx:if="{{debug.loginApiStatus}}">
+        <text class="debug-label">登录API:</text>
+        <text class="debug-value" selectable="true">{{debug.loginApiStatus}}</text>
+      </view>
+      
+      <view class="debug-item" wx:if="{{serverStatus.error}}">
+        <text class="debug-label">服务器错误:</text>
+        <text class="debug-value" selectable="true">{{serverStatus.error}}</text>
+      </view>
+      
+      <view class="debug-item">
+        <text class="debug-label">微信code:</text>
+        <text class="debug-value" selectable="true">{{debug.wxCode || '未获取'}}</text>
+      </view>
+      
+      <view class="debug-item">
+        <text class="debug-label">最近错误:</text>
+        <text class="debug-value" selectable="true">{{debug.lastError || '无'}}</text>
+      </view>
+      
+      <view class="debug-item" wx:if="{{debug.directTestResult}}">
+        <text class="debug-label">直接请求测试:</text>
+        <text class="debug-value" selectable="true">{{debug.directTestResult}}</text>
+      </view>
+      
+      <button class="debug-btn" bindtap="testApiDirect">直接测试API</button>
+      <button class="debug-btn" bindtap="checkServerStatus">检查服务器</button>
+      <button class="debug-btn" bindtap="configApiUrl">配置API地址</button>
+    </view>
+  </view>
+  
+  <view class="footer">
+    <text>UniFood © 2023 版权所有</text>
+    <text class="debug-toggle" bindtap="toggleDebugInfo">{{showDebugInfo ? '隐藏调试' : '显示调试'}}</text>
+  </view>
+</view>

@@ -1,0 +1,67 @@
+<!--miniprogram/pages/merchantList/merchantList.wxml-->
+<view class="merchant-list-container">
+  <!-- 头部导航 -->
+  <view class="header">
+    <view class="back-button" bindtap="goBack">
+      
+    </view>
+    <text class="title">商家列表</text>
+  </view>
+  
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view class="sort-options">
+      <view class="sort-item {{filter.sort === 'default' ? 'active' : ''}}" bindtap="changeSort" data-sort="default">
+        <text>默认排序</text>
+      </view>
+      <view class="sort-item {{filter.sort === 'rating' ? 'active' : ''}}" bindtap="changeSort" data-sort="rating">
+        <text>评分最高</text>
+      </view>
+      <view class="sort-item {{filter.sort === 'distance' ? 'active' : ''}}" bindtap="changeSort" data-sort="distance">
+        <text>距离最近</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+  
+  <!-- 商家列表 -->
+  <view class="merchant-list" wx:if="{{!isLoading}}">
+    <view class="merchant-item" wx:for="{{merchants}}" wx:key="id" bindtap="navigateToMerchant" data-id="{{item.id}}">
+      <image class="merchant-image" src="{{item.logo}}" mode="aspectFill"></image>
+      <view class="merchant-info">
+        <view class="merchant-header">
+          <image class="merchant-logo" src="{{item.logo}}" mode="aspectFill"></image>
+          <text class="merchant-name">{{item.name}}</text>
+        </view>
+        <view class="merchant-rating">
+          <text class="rating-score">{{item.rating}}</text>
+          <text class="rating-count">{{item.ratingCount}}条评价</text>
+        </view>
+        <text class="merchant-desc">{{item.description}}</text>
+        <text class="merchant-address" wx:if="{{item.address}}">{{item.address}}</text>
+      </view>
+    </view>
+    
+    <!-- 加载更多状态 -->
+    <view class="load-more" wx:if="{{isLoadingMore}}">
+      <view class="loading-spinner small"></view>
+      <text>加载更多...</text>
+    </view>
+    
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMore && merchants.length > 0}}">
+      <text>没有更多商家了</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!isLoading && merchants.length === 0}}">
+      <image class="empty-icon" src="/images/empty.png"></image>
+      <text class="empty-text">没有找到符合条件的商家</text>
+    </view>
+  </view>
+</view> 

@@ -1,0 +1,78 @@
+<!--miniprogram/pages/myOrders/myOrders.wxml-->
+<view class="container">
+  <!-- 订单类型选项卡 -->
+  <scroll-view class="order-tabs-scroll" scroll-x="true" show-scrollbar="false">
+    <view class="order-tabs">
+      <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">全部</view>
+      <view class="tab-item {{currentTab === 'grouping' ? 'active' : ''}}" bindtap="switchTab" data-tab="grouping">拼单中</view>
+      <view class="tab-item {{currentTab === 'pending_accept' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending_accept">待接单</view>
+      <view class="tab-item {{currentTab === 'pending_delivery' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending_delivery">待配送</view>
+      <view class="tab-item {{currentTab === 'delivering' ? 'active' : ''}}" bindtap="switchTab" data-tab="delivering">配送中</view>
+      <view class="tab-item {{currentTab === 'awaiting_rating' ? 'active' : ''}}" bindtap="switchTab" data-tab="awaiting_rating">待评价</view>
+      <view class="tab-item {{currentTab === 'completed' ? 'active' : ''}}" bindtap="switchTab" data-tab="completed">已完成</view>
+    </view>
+  </scroll-view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{orders.length > 0}}">
+    <view class="order-item" wx:for="{{orders}}" wx:key="id">
+      <view class="order-header">
+        <view class="merchant-name">{{item.merchantName}}</view>
+        <view class="order-status {{item.status === 0 ? 'status-unpaid' : ''}} {{item.status === 1 ? 'status-pending-accept' : ''}} {{item.status === 2 ? 'status-undelivered' : ''}} {{item.status === 3 ? 'status-delivering' : ''}} {{item.status === 4 ? 'status-completed' : ''}} {{item.status === 5 ? 'status-cancelled' : ''}}">
+          {{item.statusText}}
+        </view>
+      </view>
+
+      <view class="order-content" bindtap="navigateToOrderDetail" data-order-id="{{item.id}}" data-order-type="{{item.orderType}}" data-group-order-id="{{item.group_order_id}}">
+        <image class="product-image" src="{{item.productImage}}" mode="aspectFill"></image>
+        <view class="order-info">
+          <view class="product-name">{{item.productName}}</view>
+          <view class="order-desc" wx:if="{{item.orderType === 'group'}}">
+            <text class="group-info">{{item.groupSize || '?'}}人团 · {{item.currentGroupSize || '?'}}人已参团</text>
+          </view>
+          <view class="price-info">
+            <text class="price">¥{{item.price}}</text>
+            <text class="quantity">x{{item.quantity}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="order-details">
+        <view class="order-number">订单编号: {{item.order_no || item.id}}</view>
+        <view class="order-time">{{item.created_at_formatted}}</view>
+      </view>
+
+      <view class="order-footer">
+        <view class="order-total">
+          <text>共{{item.quantity}}件商品</text>
+          <text>实付：<text class="total-price">¥{{item.totalPrice}}</text></text>
+        </view>
+        <view class="order-actions">
+          <button class="action-btn primary" wx:if="{{item.status === 0 && !item.isPendingGroup}}" bindtap="navigateToPayment" data-order-id="{{item.id}}">去支付</button>
+          <button class="action-btn primary" wx:if="{{item.status === 3}}" bindtap="confirmReceive" data-order-id="{{item.id}}">确认收到</button>
+          <button class="action-btn" wx:if="{{item.orderType === 'group' && item.status === 0 && !item.isPendingGroup}}" bindtap="shareOrder" data-order-id="{{item.groupOrderId || item.group_order_id || item.id}}" data-share-type="groupPending">邀请好友</button>
+          <button class="action-btn" wx:if="{{item.status === 4 && !item.is_rated}}" bindtap="rateOrder" data-order-id="{{item.id}}">评价</button>
+          <button class="action-btn" wx:if="{{item.status === 5}}" bindtap="deleteOrder" data-order-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载提示 -->
+  <view class="loading-section" wx:if="{{isLoading && page > 1}}">
+    <view class="loading-icon"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 无更多数据提示 -->
+  <view class="no-more-data" wx:if="{{!hasMoreData && orders.length > 0 && !isLoading}}">
+    <text>— 没有更多订单了 —</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!isLoading && orders.length === 0}}">
+    <image class="empty-icon" src="/images/empty-order.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无相关订单</text>
+    <button class="go-shopping-btn" bindtap="navigateToHome">去逛逛</button>
+  </view>
+</view>

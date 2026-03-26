@@ -1,0 +1,134 @@
+<!--miniprogram/pages/merchantDetail/merchantDetail.wxml-->
+<view class="merchant-detail-container">
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 错误信息提示 -->
+  <view class="error-tip" wx:if="{{!isLoading && errorMsg}}">
+    <icon type="warn" size="16" color="#ff4d4f"></icon>
+    <text>{{errorMsg}}</text>
+  </view>
+
+  <!-- 后端连接状态 -->
+  <view class="backend-status" wx:if="{{backendConnected}}">
+    <icon type="success" size="14" color="#07c160"></icon>
+    <text>已连接后端</text>
+  </view>
+
+  <view class="page-content" wx:if="{{!isLoading}}">
+    <!-- 商家信息头部 -->
+    <view class="merchant-header">
+      <image class="merchant-image" src="{{merchantInfo.image}}" mode="aspectFill"></image>
+      <view class="merchant-info">
+        <view class="merchant-title-row">
+          <text class="merchant-name">{{merchantInfo.name}}</text>
+          <view class="merchant-tag" wx:if="{{merchantInfo.isOfficial}}">官方</view>
+        </view>
+        <view class="merchant-rating">
+          <view class="stars">
+            <view class="star-filled" wx:for="{{merchantInfo.ratingStars}}" wx:key="index"></view>
+            <view class="star-empty" wx:for="{{5 - merchantInfo.ratingStars}}" wx:key="index"></view>
+          </view>
+          <text class="rating-score">{{merchantInfo.rating}}</text>
+          <text class="rating-count">{{merchantInfo.ratingCount}}条评价</text>
+        </view>
+        <view class="merchant-info-row">
+          <text class="merchant-address">{{merchantInfo.address}}</text>
+          <view class="distance" wx:if="{{merchantInfo.distance}}">{{merchantInfo.distance}}</view>
+        </view>
+        <view class="merchant-info-row">
+          <text class="business-hours">营业时间: {{merchantInfo.businessHours || '09:00-22:00'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 快捷操作栏 -->
+    <view class="action-bar">
+      <view class="action-item" bindtap="makePhoneCall">
+        <view class="action-icon phone-icon"></view>
+        <text>电话</text>
+      </view>
+      <view class="action-item" bindtap="viewLocation">
+        <view class="action-icon location-icon"></view>
+        <text>导航</text>
+      </view>
+      <view class="action-item" bindtap="collectMerchant">
+        <view class="action-icon {{isCollected ? 'collect-active-icon' : 'collect-icon'}}"></view>
+        <text>{{isCollected ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-item" bindtap="shareMerchant">
+        <view class="action-icon share-icon"></view>
+        <text>分享</text>
+      </view>
+    </view>
+
+    <!-- 商家公告 -->
+    <view class="merchant-notice">
+      <view class="section-header">
+        <text class="section-title">商家公告</text>
+      </view>
+      <view class="notice-content">{{merchantInfo.notice}}</view>
+    </view>
+
+    <!-- 商品分类选项卡 -->
+    <view class="category-tabs">
+      <view 
+        class="category-tab {{currentCategoryIndex === index ? 'active' : ''}}" 
+        wx:for="{{categories}}" 
+        wx:key="id" 
+        bindtap="switchCategory" 
+        data-index="{{index}}">
+        {{item.name}}
+      </view>
+    </view>
+
+    <!-- 商品列表 -->
+    <view class="product-list">
+      <block wx:for="{{productList}}" wx:key="id">
+        <view class="product-item">
+          <image class="product-image" src="{{item.image_url}}" mode="aspectFill" bindtap="viewProductDetail" data-id="{{item.id}}"></image>
+          <view class="product-info">
+            <view class="product-header" bindtap="viewProductDetail" data-id="{{item.id}}">
+              <text class="product-name">{{item.name}}</text>
+              <text class="product-desc">{{item.description}}</text>
+              <view class="product-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+                <view class="product-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</view>
+              </view>
+            </view>
+            <view class="product-footer">
+              <view class="price-container">
+                <text class="product-price">¥{{item.price}}</text>
+                <text class="product-original-price" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+                <view class="product-sold">已售{{item.soldCount}}</view>
+              </view>
+              <button class="create-group-btn" catchtap="createGroupOrder" data-product-id="{{item.id}}">发起拼单</button>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+    
+    <!-- 没有更多商品提示 -->
+    <view class="no-more" wx:if="{{productList.length > 0}}">
+      <text>没有更多商品了~</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{productList.length === 0}}">
+      <!-- <image class="empty-image" src="/images/empty.png" mode="aspectFit"></image> -->
+      <text class="empty-text">暂无商品，敬请期待</text>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <button class="contact-btn" open-type="contact">
+      <view class="btn-icon contact-icon"></view>
+      <text>联系客服</text>
+    </button>
+    <button class="view-all-btn" bindtap="viewAllProducts">查看全部商品</button>
+  </view>
+</view>

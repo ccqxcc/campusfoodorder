@@ -1,0 +1,55 @@
+/**app.wxss**/
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 200rpx 0;
+  box-sizing: border-box;
+} 
+
+/* 字体图标 */
+@font-face {
+  font-family: 'iconfont';
+  src: url('data:font/woff2;charset=utf-8;base64,d09GMgABAAAAAATkAAsAAAAACYwAAASWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHFQGYACDHAqGLIUvATYCJAMQCwoABCAFhGcHSBsGCMgOJUGRwACgAAFEBNVY72d292oYvABQDhGoWFTmqCgWVQ3VSOVSXVQqVCfk05Or/+fvdN/MvPnNkvQknURoJJpNI4lM0iSR4pEIhUgJhVjMm9Db9Mvh0khd0GCdn63lc48nWhcFGEW32PBq0BCgf4H/x71qkyMr9nk2l6yLsrYoXsdTAgbFARiwzUCBBoogK9T2jF3EizgeoNNkS+r6xm4RVDlYFYh7ksULqjlkyobuoTWoLTkzwwtULfU0cB/A8+jnxz/YqKooJRl75d6jGlz6VfjzJ9bGuvGiLfRwBs5qZKwhcieamriVrN4FdJ38VNKOACZWUfxWqvTpz/9/JBMtapdOvfzhFSJJFRE1vbm5CrKIWvgFpVTnF5xS8BfoqNOxFaPQIeIlDGnAjS9JDo+v9dUVEkm1JO2gHkiRDEYdPJX6TgfbPdgd66ttR+3j9mAPbB8RsSu0vXQjcvtBt+0REbsio+OkAT+O+WoA4/XVYuL6QdyPwI0nEfcM9BfsOhK2I2g3MjOTWj3sVfqe3eMntvTdcZ7Ync5lux1EwJ5T2Bw5k9/Y/+BDaEt9d+vDKPwlJrvdj2xx2rZC79n3PqwlJisBscExezA8pAfhrdL7YI9t+x626W60aO8DD9uO7kkLOfnwwxjmwfjhw9vxQUxsAZsNhxgTQxzZnT16Z7X/8c7CQDSbI5XrxgV+9kbx5tPHm8M/eQv9X/zYmn5G4GdJhUz0YFPnFUHIxyfFYT5YLXuDl1vmCQsVYgbhc0jFfMN8JaQYfI1/Qz37yF4oRGLLJMOQ1mCH02aVWZxQm1RntaD5NqtQa2uZ1VgXZJPKNPdcrQDEqCCDYINWrpB6Fn8P9Ot7IVcn5pHgwjvfBVlT91GNDJiDr/LyNdCLJRzfXYGqzr7o26/8aqWqMdA6dSTT1SRxG52LIqO8PNFXU1UjQnSu2Gh4+Fju5NNQ/JKSPj2sZ8X1I6gMwKMBdL9cXpV57uQfpPMA/uc1Df5xnYHKNf59aSLsHzUcz/yoQI4vY24oe5QoHa1Wb0HZjU/7dzj7++S8dQdxrlsRVBIl0QKBbTqHhSJJjxZo8cRLuuyS1x0i9ljFgKJWH5BavUOW9RoqPbZQa/URnWZ13dllHOMCRQ9YMQ4Qhtog6vUZ0tCvkGX9hcqkf6gNDYNOV2HuyC7LoQhn0hBnIEbRlJbY97WR6SUWnm2JWIQNOr4haTiKGj6j9bGkrSXEUEynsHCQNVxUzFi2AZgVbILzCDbKj7M5QjTEWcZKMz7qWXCfT5dTWkKgDYyGcAyIoZBJrIj69LqknPcFJnxsJUImTNW4b4iUHF0IBZ9Da8fJaFqVJFqqVDqKCg1iGpzIGC0rKIElwUwQntpHMJF8cWwcQWii/D2JJaVz6iZXGm88anuFR9BJpJEi0dRkIJM3jcwq1XGN85ZvTQAAAA==') format('woff2'),
+      url('data:font/woff;charset=utf-8;base64,d09GRgABAAAAAAb0AAsAAAAACYwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABHU1VCAAABCAAAADsAAABUIIslek9TLzIAAAFEAAAARAAAAFZXkUhvY21hcAAAAYgAAACCAAAB3MIaVYFnbHlmAAACDAAAAsMAAANsYtX2f2hlYWQAAATSAAAALwAAADYeuFQhaGhlYQAABQIAAAAcAAAAJAfeA4ZobXR4AAAFIAAAABIAAAAgHgAAAGxvY2EAAAUwAAAAEgAAABICygHAbWF4cAAABUQAAAAfAAAAIAEVAF1uYW1lAAAFZAAAAUAAAAJnEKM8sHBvc3QAAAakAAAAPgAAAFAD8wHAeJxjYGRgYOBiMGCwY2DKSSzJY+BzcfMJYZBiYGGAAJA8MpsxJzM9kYEDxgPKsYBpDiBmg4gCAClZBUgAeJxjYGFhYpzAwMrAwOjCmMbAwOAOpb8ySDK0MDAwMbAyM8CBAILJEJDmmsLg8JLxJQPjg/8PGPQYHzAUAIUZkNhRABdfC2sAAHic7ZGxDYAwDATPJqEJwbiCPVh4E7dfRUdIVMwBCdZzcfhdXPBgAmLVwkwiRy7KUyupecakea2ZDLzRpPPBu3tDJ9/1alPNx/Sao6uSf9qhz7HnSdfB37yfknvBpfhbC1gvC68LEQAAAHichZNPaBNBFMa/t7tNmj9dqoXJJjbdSqnd7UwRxUOIJptZIXKo0kOhsKAXkXqI4EUpCOKtnvQiiLCKULwIpXgUoQh68qalx3opNVS8eGpP0Zmdna4pUQu778vMvve9n5l9DxgDwIw3yRGwIYhL0BADJsDWFRXbQSQ2gYROsKUoYMmyajDEFNvAq+vnr08OcvjGczXzlXkPjC3RPV53nRWIm4UHUQvkRrFkCdhvBylYjMCWJMlKg2XGgwBWjEC2YiWK22KMV0UZr7AVbopRscbPLDe36kdhNdYmxmHWGIQtmXZoRSGYAWJu5ixsCxLMokxghcJdKOtlvIr3hJO+ntYDxZ8x5cQxsXhfnNf5W35Z2Dc7Gh+Pp0LScfW+6BoVLovM+I3UWFzIXAKN6w8vltzOoXq6OzMqTpwa6eo7yzvs4yznfeV4ks2nUB9y2+dDvp37ezhpRlh+l/N1/K8PnvMB2z4YEG5f+Zy4w+KdMCc7yEMdGJ8Iy/5k2CtZFvzskv64fyxoAzMHHu9Gz7F20PrfXRXF7tLbB/F3qXR8Q64b0aKRCmhF0UiFu9MIrBzL/XojPkmuNT81kksNv75+nSx4CjlNCK7VHHI6VC9y5FbqN/1FqJYh7a5e5O7U12NqwSLHh1TwCJ/iC55/TaJz1jgHYWAl76Pc74CJHIT5I5D7PTDxL65t8iZbwCRGCuMYIWVMYo005hcUihcL+TmJV0c/NUxinSTm8nqBR8jjMmn5Sj8pE0Y+U+T5mVOHXVSu4jDxCfFxsVTkFZq0n1QRjkf06HS1CrxDj56sVjvAYTYTwJP2Yg3LrfZiS0y35mt9/b3K//UqKzafnxXm5pBbf6q5X0pz802z3V9oM4tzwl5gWnqz/s7dFwZYWlhZWfD/qr+7yNHQM0NjUTj8FBSPcfQSb9YWsLjUEoPQjFvGvwrMtEJaD+YzqrLxm2krcv7sxrPm3JnTHwA8yBnN5fYjK9Fd0oPH61CX6WfMVeZ3hWYO2LbgMRgAAAABAAAB0AAbAAAAAAACAAEAAgAWAAABAAB6AAAAAHicY2BgYGQAgqtL1DlA9M1XZg5gNABGpQb/AAA=') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 32rpx;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-user:before {
+  content: "\e7ae";
+}
+
+.icon-lock:before {
+  content: "\e709";
+}
+
+/* 全局颜色变量 */
+page {
+  --primary-color: #ff6b4a;
+  --secondary-color: #ff9d6c;
+  --success-color: #67c23a;
+  --warning-color: #e6a23c;
+  --danger-color: #f56c6c;
+  --info-color: #909399;
+  --text-main: #333333;
+  --text-secondary: #666666;
+  --text-placeholder: #999999;
+  --border-color: #eaeaea;
+  --bg-color: #f8f9fa;
+  
+  color: var(--text-main);
+  font-size: 28rpx;
+  background-color: var(--bg-color);
+} 

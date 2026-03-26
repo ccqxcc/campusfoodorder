@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "热门拼单",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50
+} 

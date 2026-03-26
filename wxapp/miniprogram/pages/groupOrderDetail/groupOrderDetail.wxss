@@ -1,0 +1,286 @@
+/* miniprogram/pages/groupOrderDetail/groupOrderDetail.wxss */
+.container {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8f8f8;
+  padding-bottom: 120rpx;
+  box-sizing: border-box;
+}
+
+/* 商品信息卡片 */
+.product-card {
+  background-color: #fff;
+  margin-bottom: 20rpx;
+  padding: 30rpx;
+}
+
+.product-info {
+  display: flex;
+}
+
+.product-image {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 8rpx;
+  margin-right: 20rpx;
+}
+
+.product-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.product-desc {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.merchant-name {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.price-info {
+  margin-top: 20rpx;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.group-price {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff5000;
+}
+
+.original-price {
+  font-size: 26rpx;
+  color: #999;
+  text-decoration: line-through;
+  margin-left: 16rpx;
+}
+
+/* 拼单进度 */
+.group-progress {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.progress-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.progress-status {
+  font-size: 26rpx;
+  color: #ff5000;
+}
+
+.progress-status.success {
+  color: #07c160;
+}
+
+.progress-status.failed {
+  color: #999;
+}
+
+.progress-bar {
+  height: 10rpx;
+  background-color: #f0f0f0;
+  border-radius: 5rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+
+.progress-inner {
+  height: 100%;
+  background-color: #ff5000;
+  border-radius: 5rpx;
+}
+
+.progress-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.people-count {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.time-left {
+  font-size: 26rpx;
+  color: #ff5000;
+}
+
+/* 参与用户列表 */
+.participants-section {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.participants-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.participant-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.participant-item:last-child {
+  border-bottom: none;
+}
+
+.participant-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.participant-info {
+  flex: 1;
+}
+
+.participant-name {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.leader-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  color: #fff;
+  background-color: #ff5000;
+  padding: 2rpx 10rpx;
+  border-radius: 10rpx;
+  margin-left: 10rpx;
+}
+
+.join-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 拼单规则 */
+.rules-section {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.rules-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.rule-item {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 10rpx;
+}
+
+/* 底部操作栏 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100rpx;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 30rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.share-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-right: 30rpx;
+}
+
+.btn-icon {
+  font-size: 40rpx;
+  margin-bottom: 4rpx;
+}
+
+.btn-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.join-btn, .pay-btn, .invite-btn, .joined-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 40rpx;
+  background-color: #ff5000;
+  border: none;
+}
+
+.pay-btn {
+  background-color: #07c160;
+}
+
+.invite-btn {
+  background-color: #1989fa;
+}
+
+.joined-btn {
+  background-color: #8a8a8a;
+}
+
+.disabled-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 40rpx;
+  background-color: #cccccc;
+  border: none;
+}

@@ -1,0 +1,53 @@
+<!--miniprogram/pages/allGroupOrders/allGroupOrders.wxml-->
+<view class="page-container">
+  <!-- 筛选/排序区域 (预留，根据需求添加) -->
+  <!-- <view class="filter-bar">
+    <text>筛选</text>
+  </view> -->
+
+  <view class="group-order-list" wx:if="{{groupOrders.length > 0}}">
+    <view class="group-order-item" wx:for="{{groupOrders}}" wx:key="id" bindtap="navigateToGroupDetail" data-id="{{item.id}}">
+      <image class="product-image" src="{{item.productImage || 'https://img.yzcdn.cn/vant/cat.jpeg'}}" mode="aspectFill"></image>
+      <view class="product-info">
+        <text class="product-name">{{item.productName || '未知商品'}}</text>
+        <text class="merchant-name">{{item.merchantName || '未知商家'}}</text>
+        <view class="group-details">
+          <view class="price-info">
+            <text class="group-price">¥{{item.groupPrice}}</text>
+            <text class="original-price" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="status-info">
+            <text class="people-needed">{{item.peopleNeededText || '获取中...'}}</text>
+            <text class="time-left">剩 {{item.timeLeft || '计算中...'}}</text>
+          </view>
+        </view>
+        <view class="creator-info">
+          <image class="creator-avatar" src="{{item.creatorAvatar || '/images/default-avatar.png'}}"></image>
+          <text class="creator-name">{{item.creatorName || '匿名用户'}} 发起</text>
+        </view>
+      </view>
+      <button class="join-button" catchtap="handleJoinGroupOrder" data-id="{{item.id}}">去拼单</button>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{isLoadingMore && groupOrders.length > 0}}">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 没有更多数据 -->
+  <view class="no-more-data" wx:if="{{!hasMoreData && groupOrders.length > 0 && !isLoading}}">
+    <text>到底啦，没有更多拼单了</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{groupOrders.length === 0 && !isLoading && !isInitialLoading}}">
+    <text>附近暂无拼单活动，去首页看看其他吧</text>
+    <button type="primary" size="small" class="empty-button" bindtap="gotoHomePage">去首页看看</button>
+  </view>
+
+  <!-- 初始加载 -->
+  <view class="initial-loading" wx:if="{{isInitialLoading}}">
+    <text>加载中...</text>
+  </view>
+</view> 

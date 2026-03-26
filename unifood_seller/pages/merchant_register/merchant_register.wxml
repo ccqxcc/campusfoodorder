@@ -1,0 +1,112 @@
+<view class="register-container">
+  <view class="logo-section">
+    <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="title">商家注册</view>
+    <view class="subtitle">校园外卖拼单平台</view>
+  </view>
+
+  <view class="register-card">
+    <!-- API配置入口 -->
+    <view class="api-config" bindtap="configApiUrl">
+      <text>API配置</text>
+    </view>
+
+    <form bindsubmit="onSubmit">
+      <!-- 基本信息 -->
+      <view class="section-title">基本账号信息</view>
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-user"></text>
+        </view>
+        <input name="username" placeholder="请输入账号用户名" value="{{formData.username}}" />
+      </view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-lock"></text>
+        </view>
+        <input name="password" type="password" placeholder="请输入密码" value="{{formData.password}}" />
+      </view>
+
+      <!-- 商家信息 -->
+      <view class="section-title">商家详细信息</view>
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-shop"></text>
+        </view>
+        <input name="name" placeholder="请输入商家名称" value="{{formData.name}}" />
+      </view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-location"></text>
+        </view>
+        <input name="address" placeholder="请输入商家地址" value="{{formData.address}}" />
+      </view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-phone"></text>
+        </view>
+        <input name="phone" placeholder="请输入联系电话" type="number" value="{{formData.phone}}" />
+      </view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-category"></text>
+        </view>
+        <input name="category" placeholder="请输入餐饮类别" value="{{formData.category}}" />
+      </view>
+      
+      <view class="form-item logo-upload-item">
+        <view class="icon-container">
+          <text class="iconfont icon-image"></text>
+        </view>
+        <view class="logo-preview-container" bindtap="chooseLogo">
+          <image wx:if="{{logoPreview}}" src="{{logoPreview}}" mode="aspectFit" class="logo-preview-image"></image>
+          <text wx:else class="logo-upload-placeholder">点击选择商家Logo</text>
+        </view>
+      </view>
+
+      <!-- 可选信息 -->
+      <view class="section-title">选填信息</view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-info"></text>
+        </view>
+        <input name="description" placeholder="商家描述（可选）" value="{{formData.description}}" />
+      </view>
+      
+      <view class="form-item">
+        <view class="icon-container">
+          <text class="iconfont icon-time"></text>
+        </view>
+        <input name="business_hours" placeholder="营业时间（可选）" value="{{formData.business_hours}}" />
+      </view>
+      
+      <view class="form-grid">
+        <view class="form-item half">
+          <view class="icon-container">
+            <text class="iconfont icon-price"></text>
+          </view>
+          <input name="min_price" type="digit" placeholder="起送价格（可选）" value="{{formData.min_price}}" />
+        </view>
+        
+        <view class="form-item half">
+          <view class="icon-container">
+            <text class="iconfont icon-delivery"></text>
+          </view>
+          <input name="delivery_fee" type="digit" placeholder="配送费（可选）" value="{{formData.delivery_fee}}" />
+        </view>
+      </view>
+      
+      <button formType="submit" class="submit-btn" loading="{{loading}}">立即注册</button>
+      <button class="back-btn" bindtap="goLogin">返回登录</button>
+    </form>
+  </view>
+  
+  <view class="footer">
+    <text>UniFood © 2023 版权所有</text>
+  </view>
+</view>

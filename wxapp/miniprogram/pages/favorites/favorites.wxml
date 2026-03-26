@@ -1,0 +1,87 @@
+<!--miniprogram/pages/favorites/favorites.wxml-->
+<view class="page-container">
+  <view class="page-header">
+    <text class="header-title">我的收藏</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading && favoriteMerchants.length === 0 && !isLoadMore}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">正在加载收藏...</text>
+  </view>
+
+  <!-- 收藏列表区域 -->
+  <block wx:if="{{!isLoading || favoriteMerchants.length > 0}}">
+    <scroll-view 
+      scroll-y 
+      class="content-scroll-view" 
+      bindscrolltolower="onReachBottom"
+      refresher-enabled
+      refresher-triggered="{{isPullingDown}}"
+      bindrefresherrefresh="onPullDownRefresh"
+    >
+      <view class="merchant-list" wx:if="{{favoriteMerchants.length > 0}}">
+        <view 
+          class="merchant-card" 
+          wx:for="{{favoriteMerchants}}" 
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="navigateToMerchantDetail"
+        >
+          <view class="card-main-content">
+            <image 
+              class="merchant-logo" 
+              src="{{item.logo || '../../assets/images/default-merchant-logo.png'}}" 
+              mode="aspectFill"
+              lazy-load
+            ></image>
+            
+            <view class="merchant-info">
+              <view class="merchant-name-row">
+                <text class="merchant-name">{{item.name}}</text>
+                <view class="merchant-tag" wx:if="{{item.isOfficial}}">官方</view>
+              </view>
+              
+              <view class="merchant-rating-row">
+                <view class="stars">
+                  <view class="star {{item.rating >= 1 ? 'filled' : ''}}"></view>
+                  <view class="star {{item.rating >= 2 ? 'filled' : ''}}"></view>
+                  <view class="star {{item.rating >= 3 ? 'filled' : ''}}"></view>
+                  <view class="star {{item.rating >= 4 ? 'filled' : ''}}"></view>
+                  <view class="star {{item.rating >= 5 ? 'filled' : ''}}"></view>
+                </view>
+                <text class="rating-score">{{item.rating || '暂无评分'}}</text>
+              </view>
+              
+              <text class="merchant-description">{{item.description || item.category || '暂无简介'}}</text>
+            </view>
+          </view>
+          
+          <!-- 底部区域 - 取消收藏按钮 -->
+          <view class="card-footer">
+            <view class="card-divider"></view>
+            <button class="text-unfavorite-btn" catchtap="unfavoriteMerchant" data-id="{{item.id}}">
+              取消收藏
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载更多提示 -->
+      <view class="load-more-indicator" wx:if="{{isLoadMore}}">
+        <text>正在加载更多...</text>
+      </view>
+      <view class="load-more-indicator" wx:if="{{!hasMoreData && favoriteMerchants.length > 0 && !isLoadMore && !isLoading}}">
+        <text>没有更多收藏了</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{isEmpty && favoriteMerchants.length === 0 && !isLoading && !isLoadMore}}">
+        <image class="empty-image" src="/assets/images/empty-favorites.png" mode="aspectFit"></image>
+        <text class="empty-title">暂无收藏的商家</text>
+        <text class="empty-subtitle">快去发现更多好店吧！</text>
+        <button class="action-button" bindtap="goToHome">去逛逛</button>
+      </view>
+    </scroll-view>
+  </block>
+</view> 

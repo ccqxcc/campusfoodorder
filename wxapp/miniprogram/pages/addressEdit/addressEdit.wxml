@@ -1,0 +1,54 @@
+<!--miniprogram/pages/addressEdit/addressEdit.wxml-->
+<view class="container">
+  <form bindsubmit="saveAddress">
+    <view class="form-group">
+      <label class="form-label">联系人</label>
+      <input name="name" value="{{formData.name}}" placeholder="请输入姓名" class="form-input"/>
+    </view>
+    <view class="form-group">
+      <label class="form-label">手机号</label>
+      <input name="phone" type="number" value="{{formData.phone}}" placeholder="请输入手机号" class="form-input"/>
+    </view>
+    <view class="form-group">
+      <label class="form-label">性别</label>
+      <radio-group name="gender" bindchange="onGenderChange" class="form-radio-group">
+        <label wx:for="{{genderOptions}}" wx:key="value">
+          <radio value="{{item.value}}" checked="{{item.value == formData.gender}}"/>{{item.name}}
+        </label>
+      </radio-group>
+    </view>
+
+    <view class="form-group">
+      <label class="form-label">选择校区</label>
+      <picker bindchange="onCampusChange" value="{{campusIndex}}" range="{{campusList}}" range-key="name">
+        <view class="picker">
+          {{campusList[campusIndex].name || '请选择校区'}}
+        </view>
+      </picker>
+      <input name="campus" value="{{campusList[campusIndex].name}}" hidden="true"/>
+    </view>
+
+    <view class="form-group">
+      <label class="form-label">楼栋/送餐点</label>
+      <picker bindchange="onBuildingChange" value="{{buildingIndex}}" range="{{buildingList}}">
+        <view class="picker">
+          {{buildingList[buildingIndex] || '请选择楼栋/送餐点'}}
+        </view>
+      </picker>
+      <input name="building" value="{{buildingList[buildingIndex]}}" hidden="true"/>
+    </view>
+
+    <view class="form-group">
+      <label class="form-label">详细地址</label>
+      <input name="room" value="{{formData.room}}" placeholder="例如：101室" class="form-input"/>
+    </view>
+
+    <view class="form-group switch-group">
+      <label class="form-label">设为默认地址</label>
+      <switch name="is_default" checked="{{formData.is_default}}" bindchange="onDefaultChange"/>
+    </view>
+
+    <button form-type="submit" type="primary" class="save-btn">保存地址</button>
+    <button wx:if="{{formData.id}}" type="warn" bindtap="deleteAddressOnEditPage" class="delete-btn">删除地址</button>
+  </form>
+</view> 

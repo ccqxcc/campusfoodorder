@@ -1,0 +1,104 @@
+<!--miniprogram/pages/groupOrderDetail/groupOrderDetail.wxml-->
+<view class="container">
+  <!-- 商品信息 -->
+  <view class="product-card">
+    <view class="product-info">
+      <image class="product-image" src="{{groupOrder.productImage}}" mode="aspectFill"></image>
+      <view class="product-detail">
+        <view class="product-name">{{groupOrder.productName}}</view>
+        <view class="product-desc">{{groupOrder.description}}</view>
+        <view class="merchant-name" bindtap="viewMerchant">{{groupOrder.merchantName}} ></view>
+      </view>
+    </view>
+
+    <!-- 价格信息 -->
+    <view class="price-info">
+      <view class="price-row">
+        <view class="group-price">¥{{groupOrder.groupPrice}}</view>
+        <view class="original-price">¥{{groupOrder.originalPrice}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 拼单进度 -->
+  <view class="group-progress">
+    <view class="progress-header">
+      <view class="progress-title">拼单进度</view>
+      <view class="progress-status {{groupOrder.status === '已完成' ? 'success' : (groupOrder.status === '已结束' ? 'failed' : '')}}">
+        {{groupOrder.status}}
+      </view>
+    </view>
+
+    <view class="progress-bar">
+      <view class="progress-inner" style="width: {{groupOrder.currentPeople / groupOrder.totalPeople * 100}}%"></view>
+    </view>
+
+    <view class="progress-info">
+      <view class="people-count">已有 {{groupOrder.currentPeople}} 人参团，还差 {{groupOrder.totalPeople - groupOrder.currentPeople}} 人</view>
+      <view class="time-left" wx:if="{{groupOrder.status === '进行中'}}">
+        剩余时间：{{countdown.hours}}小时{{countdown.minutes}}分{{countdown.seconds}}秒
+      </view>
+    </view>
+  </view>
+
+  <!-- 参与用户列表 -->
+  <view class="participants-section">
+    <view class="section-title">参团用户</view>
+    <view class="participants-list">
+      <view class="participant-item" wx:for="{{participants}}" wx:key="participantId">
+        <image class="participant-avatar" src="{{item.avatar}}"></image>
+        <view class="participant-info">
+          <view class="participant-name">{{item.nickname}} <text class="leader-tag" wx:if="{{item.isLeader}}">团长</text></view>
+          <view class="join-time">{{item.joinTime}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 拼单规则 -->
+  <view class="rules-section">
+    <view class="section-title">拼单规则</view>
+    <view class="rules-content">
+      <view class="rule-item">1. 开团后24小时内邀请好友参与，达到拼单人数即可享受拼单价</view>
+      <view class="rule-item">2. 若24小时内未达到拼单人数，系统将自动取消订单并退款</view>
+      <view class="rule-item">3. 拼单成功后，商家将于48小时内发货</view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="share-btn" bindtap="onShareAppMessage">
+      <view class="btn-icon">🔗</view>
+      <view class="btn-text">分享</view>
+    </view>
+
+    <!-- 调试信息 -->
+    <view class="debug-info" wx:if="{{false}}" style="padding: 10rpx; background-color: #f5f5f5; font-size: 24rpx; color: #666;">
+      <view>isCreator: {{isCreator}}</view>
+      <view>hasJoined: {{hasJoined}}</view>
+      <view>isPaid: {{isPaid}}</view>
+      <view>status: {{groupOrder.status}}</view>
+    </view>
+
+    <!-- 拼单已完成 / 已结束 -->
+    <block wx:if="{{groupOrder.status === '已完成'}}">
+      <button class="disabled-btn">拼单已成功</button>
+    </block>
+    <block wx:elif="{{groupOrder.status === '已结束'}}">
+      <button class="disabled-btn">拼单已结束</button>
+    </block>
+    <!-- 优先去支付本人未付席位；未满员可再占一席（含发起人自占第二席，便于单账号调试） -->
+    <block wx:elif="{{hasMyUnpaidSlot}}">
+      <button class="pay-btn" bindtap="goToPay">去支付</button>
+    </block>
+    <block wx:elif="{{canJoinMore}}">
+      <button class="join-btn" bindtap="joinGroupOrder">立即参团</button>
+    </block>
+    <block wx:elif="{{isCreator}}">
+      <button class="invite-btn" open-type="share">邀请好友</button>
+    </block>
+    <block wx:else>
+      <button class="joined-btn" open-type="share">已参团</button>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,30 @@
+<!--miniprogram/pages/address/address.wxml-->
+<view class="container">
+  <view wx:if="{{addressList.length === 0 && !isLoading}}" class="empty-address">
+    <image src="/images/empty-address.png" class="empty-image"></image> <!-- 假设有这样一个图片 -->
+    <text>您还没有添加收货地址</text>
+    <button type="primary" size="mini" bindtap="navigateToAddAddress" class="add-btn-empty">去添加</button>
+  </view>
+
+  <view wx:else class="address-list-container">
+    <view wx:for="{{addressList}}" wx:key="id" class="address-item {{item.is_default ? 'default-address-item' : ''}}">
+      <view class="address-info" bindtap="editAddress" data-id="{{item.id}}">
+        <view class="user-info">
+          <text class="name">{{item.name}}</text>
+          <text class="phone">{{item.phone}}</text>
+          <text wx:if="{{item.is_default}}" class="default-tag">默认</text>
+        </view>
+        <view class="address-detail-text">{{item.campus}} {{item.building}} {{item.room}}</view>
+      </view>
+      <view class="actions">
+        <button wx:if="{{!item.is_default}}" class="action-btn set-default-btn" size="mini" bindtap="setDefault" data-id="{{item.id}}">设为默认</button>
+        <button class="action-btn edit-btn" size="mini" bindtap="editAddress" data-id="{{item.id}}">编辑</button>
+        <button class="action-btn delete-btn" size="mini" type="warn" bindtap="deleteAddress" data-id="{{item.id}}">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="add-address-btn-wrapper">
+    <button type="primary" bindtap="navigateToAddAddress" class="add-address-btn-fixed">新增收货地址</button>
+  </view>
+</view> 

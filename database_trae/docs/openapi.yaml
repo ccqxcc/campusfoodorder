@@ -1,0 +1,222 @@
+openapi: 3.0.3
+info:
+  title: 校园拼单 API
+  description: |
+    用户端 / 商家端 REST 接口约定：`{ "code": 200, "message": "...", "data": ... }`，`code===200` 表示成功。
+
+    **WebSocket（多实例）**：`GET /ws/user?token=<JWT>`、`GET /ws/merchant?token=<JWT>`。
+    生产环境多 worker 时请配置 `REDIS_URL`，推送经 Redis Pub/Sub 频道 `REALTIME_PUBSUB_CHANNEL`（默认 `campus_food:realtime`）广播。
+  version: "1.0.0"
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: 本地开发
+
+tags:
+  - name: user_auth
+    description: 用户认证
+  - name: orders
+    description: 订单与支付
+  - name: merchant_auth
+    description: 商家认证
+  - name: merchant_orders
+    description: 商家订单
+
+paths:
+  /api/user/register/password:
+    post:
+      tags: [user_auth]
+      summary: 测试环境用户注册（用户名密码）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  pattern: '^[a-zA-Z0-9_]{3,32}$'
+                password:
+                  type: string
+                  minLength: 6
+                nickname:
+                  type: string
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/user/login/password:
+    post:
+      tags: [user_auth]
+      summary: 测试环境用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: 成功，data 含 token、user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/merchant/login/password:
+    post:
+      tags: [merchant_auth]
+      summary: 商家用户名密码登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: 成功，data 含 token、merchant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/payment/create:
+    post:
+      tags: [orders]
+      summary: 创建支付（当前实现为模拟支付成功并生成待接单订单）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address_id, merchant_id, items]
+              properties:
+                address_id:
+                  type: integer
+                merchant_id:
+                  type: integer
+                remark:
+                  type: string
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [food_id]
+                    properties:
+                      food_id:
+                        type: integer
+                      quantity:
+                        type: integer
+                        default: 1
+      responses:
+        "200":
+          description: 支付成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/orders:
+    get:
+      tags: [orders]
+      summary: 用户订单列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: status
+          in: query
+          description: 订单状态，支持逗号分隔多值
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/orders/count:
+    get:
+      tags: [orders]
+      summary: 用户订单数量统计
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: 成功，含 pending_accept、pending_delivery、delivering 等
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+  /api/merchant/orders/{order_id}/accept:
+    post:
+      tags: [merchant_orders]
+      summary: 商家接单
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 接单成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiEnvelope:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 200
+        message:
+          type: string
+        data:
+          nullable: true

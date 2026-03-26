@@ -1,0 +1,63 @@
+/* 基本与 dish_edit 样式类似 */
+.container {
+  padding: 20rpx 0;
+  background-color: #f8f8f8;
+  min-height: 100vh;
+}
+
+.form-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin: 20rpx 20rpx 20rpx;
+  overflow: hidden;
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  font-size: 30rpx;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-item-label {
+  width: 180rpx;
+  color: #333;
+  margin-right: 20rpx;
+}
+
+.form-item-content {
+  flex: 1;
+  color: #333;
+}
+
+.form-item-content input {
+  width: 100%;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.placeholder-text {
+  color: #bbb;
+  font-size: 30rpx;
+}
+
+.submit-btn {
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 32rpx;
+  border-radius: 48rpx;
+  margin: 60rpx 30rpx;
+  padding: 24rpx 0;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.submit-btn:active {
+  background-color: #e65a3e; /* 按下效果 */
+} 

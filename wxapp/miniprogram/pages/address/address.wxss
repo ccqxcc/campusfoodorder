@@ -1,0 +1,132 @@
+/* miniprogram/pages/address/address.wxss */
+.container {
+  padding-bottom: 140rpx; /* 为底部按钮留出空间 */
+  min-height: 100vh;
+  background-color: #f8f8f8;
+}
+
+.empty-address {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 200rpx;
+  color: #999;
+}
+
+.empty-image {
+  width: 200rpx;
+  height: 200rpx;
+  margin-bottom: 20rpx;
+}
+
+.add-btn-empty {
+  margin-top: 30rpx;
+  background-color: #07c160;
+  color: white;
+  border-radius: 40rpx;
+}
+
+.address-list-container {
+  padding: 20rpx;
+}
+
+.address-item {
+  background-color: #fff;
+  margin-bottom: 20rpx;
+  padding: 25rpx;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.default-address-item {
+  border-left: 8rpx solid #07c160;
+}
+
+.address-info {
+  flex: 1;
+  margin-bottom: 15rpx;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.name {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: bold;
+  margin-right: 20rpx;
+}
+
+.phone {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.default-tag {
+  background-color: #07c160;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+  margin-left: 20rpx;
+}
+
+.address-detail-text {
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 15rpx;
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 15rpx;
+}
+
+.action-btn {
+  font-size: 24rpx !important;
+  margin-left: 20rpx !important;
+  padding: 5rpx 20rpx !important;
+  line-height: normal !important;
+  height: auto !important;
+}
+
+.set-default-btn {
+  /* 自定义样式 */
+}
+
+.edit-btn {
+   /* 自定义样式 */
+}
+
+.delete-btn {
+  /* 自定义样式 */
+}
+
+.add-address-btn-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff; /* or #f8f8f8 to match page bg */
+  padding: 20rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.05);
+}
+
+.add-address-btn-fixed {
+  background-color: #07c160;
+  color: white;
+  border-radius: 40rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 30rpx;
+} 

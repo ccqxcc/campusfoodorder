@@ -1,0 +1,53 @@
+/* miniprogram/pages/addressEdit/addressEdit.wxss */
+.container {
+  padding: 20rpx;
+  background-color: #f8f8f8;
+  min-height: 100vh;
+}
+
+.form-group {
+  background-color: #fff;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+}
+
+.form-label {
+  width: 180rpx;
+  color: #333;
+}
+
+.form-input {
+  flex: 1;
+  color: #555;
+}
+
+.form-radio-group label {
+  margin-right: 30rpx;
+}
+
+.picker {
+  flex: 1;
+  color: #555;
+  padding: 10rpx 0;
+  min-height: 40rpx; /* Ensure picker area is clickable */
+}
+
+.switch-group {
+  justify-content: space-between;
+}
+
+.save-btn {
+  margin-top: 40rpx;
+  background-color: #07c160;
+  color: white;
+}
+
+.delete-btn {
+  margin-top: 20rpx;
+  background-color: #f56c6c;
+  color: white;
+} 

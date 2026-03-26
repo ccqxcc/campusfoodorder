@@ -1,0 +1,104 @@
+<view class="container">
+  <view class="title">商家资料</view>
+  <view class="form-container">
+    <view class="form-item">
+      <text class="label">商家名称</text>
+      <input 
+        value="{{merchantInfo.name}}" 
+        data-field="name"
+        bindinput="onInputChange" 
+        placeholder="请输入商家名称" />
+    </view>
+    
+    <view class="form-item logo-item">
+      <text class="label">LOGO</text>
+      <view class="logo-upload-area">
+        <image wx:if="{{logoPreview}}" src="{{logoPreview}}" mode="aspectFit" class="logo-image-preview" bindtap="chooseLogo"></image>
+        <button wx:else class="choose-logo-btn" size="mini" bindtap="chooseLogo">选择Logo</button>
+      </view>
+    </view>
+    
+    <view class="form-item">
+      <text class="label">描述</text>
+      <input 
+        value="{{merchantInfo.description}}" 
+        data-field="description"
+        bindinput="onInputChange" 
+        placeholder="请输入商家描述" />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">地址</text>
+      <input 
+        value="{{merchantInfo.address}}" 
+        data-field="address"
+        bindinput="onInputChange" 
+        placeholder="请输入商家地址" />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">联系电话</text>
+      <input 
+        value="{{merchantInfo.phone}}" 
+        data-field="phone"
+        type="number" 
+        bindinput="onInputChange" 
+        placeholder="请输入联系电话" />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">营业时间</text>
+      <input 
+        value="{{merchantInfo.business_hours}}" 
+        data-field="business_hours"
+        bindinput="onInputChange" 
+        placeholder="例如: 09:00-22:00" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">餐饮类别</text>
+      <input 
+        value="{{merchantInfo.category}}" 
+        data-field="category"
+        bindinput="onInputChange" 
+        placeholder="例如: 中式快餐" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">起送价格</text>
+      <input 
+        value="{{merchantInfo.min_price}}" 
+        data-field="min_price"
+        type="digit"
+        bindinput="onInputChange" 
+        placeholder="请输入起送价格" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">配送费</text>
+      <input 
+        value="{{merchantInfo.delivery_fee}}" 
+        data-field="delivery_fee"
+        type="digit"
+        bindinput="onInputChange" 
+        placeholder="请输入配送费" />
+    </view>
+    
+    <view class="status-info">
+      <text class="label">商家状态:</text>
+      <text class="status {{merchantInfo.status === 1 ? 'active' : 'inactive'}}">
+        {{merchantInfo.status === 1 ? '营业中' : '休息中'}}
+      </text>
+    </view>
+    
+    <button 
+      bindtap="submitProfile" 
+      class="save-btn"
+      loading="{{loading}}"
+      disabled="{{loading}}">
+      保存修改
+    </button>
+    
+    <view class="error-tip" wx:if="{{error}}">{{error}}</view>
+  </view>
+</view>

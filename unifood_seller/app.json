@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/merchant_login/merchant_login",
+    "pages/merchant_register/merchant_register",
+    "pages/merchant_dashboard/merchant_dashboard",
+    "pages/merchant_profile/merchant_profile",
+    "pages/order_manage/order_manage",
+    "pages/dish_manage/dish_manage",
+    "pages/dish_edit/dish_edit",
+    "pages/category_edit/category_edit",
+    "pages/sales_statistics/sales_statistics",
+    "pages/index/index",
+    "pages/logs/logs"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "商家端",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

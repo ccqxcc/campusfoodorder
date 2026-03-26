@@ -1,0 +1,19 @@
+<view class="container">
+  <form bindsubmit="formSubmit">
+    <view class="form-section">
+      <view class="form-item">
+        <view class="form-item-label">分类名称</view>
+        <view class="form-item-content">
+          <input name="name" value="{{categoryName}}" placeholder="请输入分类名称" placeholder-class="placeholder-text" bindinput="handleNameInput" maxlength="20"/>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-item-label">排序权重</view>
+        <view class="form-item-content">
+          <input name="sort_order" type="number" value="{{sortOrder}}" placeholder="数字越小越靠前 (可选)" placeholder-class="placeholder-text" bindinput="handleSortOrderInput"/>
+        </view>
+      </view>
+    </view>
+    <button form-type="submit" class="submit-btn" loading="{{loading}}" disabled="{{loading}}">{{isEdit ? '保存修改' : '确认添加'}}</button>
+  </form>
+</view> 

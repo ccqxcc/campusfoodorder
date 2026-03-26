@@ -1,0 +1,141 @@
+<!--miniprogram/pages/home/home.wxml-->
+<view class="home-container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-bar" bindtap="navigateToSearch">
+    <icon type="search" size="16" color="#999"></icon>
+    <text class="search-placeholder">搜索商家、商品</text>
+  </view>
+  
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 下拉刷新提示 -->
+  <view class="refresh-tip" wx:if="{{isRefreshing}}">
+    <icon type="waiting" size="16" color="#666"></icon>
+    <text>正在刷新数据...</text>
+  </view>
+  
+  <!-- 页面内容区域 -->
+  <view class="page-content" wx:if="{{!isLoading}}">
+    <!-- 轮播图 -->
+    <swiper class="banner" indicator-dots="{{true}}" autoplay="{{true}}" interval="{{3000}}" duration="{{500}}" indicator-color="#FFFFFF80" indicator-active-color="#FFFFFF">
+      <block wx:for="{{banners}}" wx:key="id">
+        <swiper-item>
+          <image src="{{item.image}}" class="banner-image" mode="aspectFill" bindtap="onBannerTap" data-id="{{item.id}}"></image>
+        </swiper-item>
+      </block>
+    </swiper>
+
+    <!-- 我的订单（从“我的”页迁移到首页） -->
+    <view class="section order-section">
+      <view class="section-header">
+        <text class="section-title">我的订单</text>
+        <text class="more" bindtap="navigateToMyOrders">查看全部 <text class="arrow">></text></text>
+      </view>
+      <view class="order-quick-grid">
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="grouping">
+          <text class="order-quick-title">拼单中</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.grouping || 0) : '-'}}</text>
+        </view>
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="pending_accept">
+          <text class="order-quick-title">待接单</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.pending_accept || 0) : '-'}}</text>
+        </view>
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="pending_delivery">
+          <text class="order-quick-title">待配送</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.pending_delivery || 0) : '-'}}</text>
+        </view>
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="delivering">
+          <text class="order-quick-title">配送中</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.delivering || 0) : '-'}}</text>
+        </view>
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="awaiting_rating">
+          <text class="order-quick-title">待评价</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.awaiting_rating || 0) : '-'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门拼单 -->
+    <view class="section group-section">
+      <view class="section-header">
+        <text class="section-title">热门拼单</text>
+        <text class="more" bindtap="viewMoreGroupOrders">查看更多 <text class="arrow">></text></text>
+      </view>
+      <view class="group-order-list">
+        <view class="group-order-item" wx:for="{{hotGroupOrders}}" wx:key="id" bindtap="navigateToGroupOrder" data-id="{{item.id}}">
+          <image class="product-image" src="{{item.productImage}}" mode="aspectFill"></image>
+          <view class="product-info">
+            <text class="product-name">{{item.productName}}</text>
+            <text class="merchant-name">{{item.merchantName}}</text>
+            <view class="group-info">
+              <view class="price-info">
+                <text class="group-price">¥{{item.groupPrice}}</text>
+                <text class="original-price">¥{{item.originalPrice}}</text>
+              </view>
+              <view class="group-status">
+                <text class="people-count">{{item.currentPeople}}/{{item.totalPeople}}人</text>
+                <text class="time-left">剩{{item.timeLeft}}</text>
+              </view>
+            </view>
+            <button class="join-btn" catchtap="handleJoinGroupOrder" data-id="{{item.id}}">去拼单</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近购买过的商家（最多 2 家，在推荐商家之上） -->
+    <view class="section recent-merchant-section" wx:if="{{isUserLoggedIn && recentMerchants.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">最近买过</text>
+      </view>
+      <view class="recent-merchant-row">
+        <view
+          class="recent-merchant-card"
+          wx:for="{{recentMerchants}}"
+          wx:key="id"
+          bindtap="navigateToMerchant"
+          data-id="{{item.id}}"
+        >
+          <image class="recent-merchant-cover" src="{{item.logo}}" mode="aspectFill"></image>
+          <view class="recent-merchant-meta">
+            <text class="recent-merchant-name">{{item.name}}</text>
+            <text class="recent-merchant-desc" wx:if="{{item.description}}">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 推荐商家 -->
+    <view class="section merchant-section">
+      <view class="section-header">
+        <text class="section-title">推荐商家</text>
+        <text class="more" bindtap="viewMoreMerchants">查看更多 <text class="arrow">></text></text>
+      </view>
+      <view class="merchant-list">
+        <view class="merchant-item" wx:for="{{recommendMerchants}}" wx:key="id" bindtap="navigateToMerchant" data-id="{{item.id}}">
+          <image class="merchant-image" src="{{item.logo}}" mode="aspectFill"></image>
+          <view class="merchant-info">
+            <view class="merchant-header">
+              <image class="merchant-logo" src="{{item.logo}}" mode="aspectFill"></image>
+              <text class="merchant-name">{{item.name}}</text>
+            </view>
+            <view class="merchant-rating">
+              <text class="rating-score">{{item.rating}}</text>
+              <text class="rating-count">{{item.ratingCount}}条评价</text>
+            </view>
+            <text class="merchant-desc">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 返回顶部按钮 -->
+  <view class="back-to-top" bindtap="backToTop" wx:if="{{showBackToTop}}">
+    <icon type="cancel" size="24" color="#fff"></icon>
+  </view>
+</view>

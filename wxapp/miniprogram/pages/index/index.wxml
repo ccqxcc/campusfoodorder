@@ -1,0 +1,5 @@
+<!--miniprogram/pages/index/index.wxml-->
+<view class="container">
+  <text>这是首页</text>
+  <!-- 在这里添加更多首页内容 -->
+</view>

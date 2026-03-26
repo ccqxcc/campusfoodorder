@@ -1,0 +1,74 @@
+<view class="container">
+  <form bindsubmit="formSubmit">
+    <view class="form-section">
+      <!-- 菜品名称 -->
+      <view class="form-item">
+        <view class="form-item-label">名称</view>
+        <view class="form-item-content">
+          <input name="name" value="{{dish.name}}" placeholder="请输入菜品名称" placeholder-class="placeholder-text" bindinput="handleInput" data-field="dish.name" maxlength="50"/>
+        </view>
+      </view>
+
+      <!-- 菜品价格 -->
+      <view class="form-item">
+        <view class="form-item-label">价格</view>
+        <view class="form-item-content">
+          <input name="price" type="digit" value="{{dish.price}}" placeholder="请输入菜品价格 (元)" placeholder-class="placeholder-text" bindinput="handleInput" data-field="dish.price"/>
+        </view>
+      </view>
+
+      <!-- 菜品分类 -->
+      <view class="form-item">
+        <view class="form-item-label">分类</view>
+        <view class="form-item-content">
+          <picker bindchange="onCategoryChange" value="{{categoryIndex === -1 ? 0 : categoryIndex}}" range="{{categories}}" range-key="name" disabled="{{categories.length === 0}}">
+            <view class="picker-display">
+              <text wx:if="{{categoryIndex !== -1 && categories[categoryIndex]}}">{{categories[categoryIndex].name}}</text>
+              <text wx:else class="placeholder-text">{{categories.length === 0 ? '暂无分类' : '请选择分类'}}</text>
+              <text class="iconfont icon-arrow-right"></text>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 菜品描述 -->
+      <view class="form-item form-item-textarea">
+        <view class="form-item-label">描述</view>
+        <view class="form-item-content">
+          <textarea name="description" value="{{dish.description}}" placeholder="请输入菜品描述 (可选)" placeholder-class="placeholder-text" bindinput="handleInput" data-field="dish.description" maxlength="200"></textarea>
+        </view>
+      </view>
+    </view>
+
+    <!-- 菜品图片 -->
+    <view class="form-section">
+      <view class="form-item-title">菜品图片</view>
+      <view class="image-uploader">
+        <view wx:if="{{!tempImagePath}}" class="image-placeholder" bindtap="chooseImage">
+          <text class="iconfont icon-add-image"></text>
+          <text>选择图片</text>
+        </view>
+        <view wx:else class="image-preview-container">
+          <image src="{{tempImagePath}}" mode="aspectFill" class="image-preview" bindtap="chooseImage"></image>
+          <view class="remove-image-btn" bindtap="removeImage">
+            <text class="iconfont icon-close"></text>
+          </view>
+        </view>
+      </view>
+       <view class="image-upload-tips">建议尺寸：750x750像素，大小不超过2M</view>
+    </view>
+
+    <!-- 上下架状态 -->
+    <view class="form-section">
+      <view class="form-item">
+        <view class="form-item-label">状态</view>
+        <view class="form-item-content status-switch-container">
+          <text>{{dish.status === 1 ? '上架售卖' : '下架暂不售卖'}}</text>
+          <switch name="status" checked="{{dish.status === 1}}" bindchange="onStatusChange" color="var(--primary-color)"/>
+        </view>
+      </view>
+    </view>
+
+    <button form-type="submit" class="submit-btn">{{isEdit ? '保存修改' : '确认添加'}}</button>
+  </form>
+</view> 
