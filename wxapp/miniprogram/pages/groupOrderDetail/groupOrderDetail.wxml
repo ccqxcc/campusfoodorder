@@ -11,11 +11,18 @@
       </view>
     </view>
 
-    <!-- 价格信息 -->
+    <!-- 价格信息：groupPrice 现为「本席预计支付」或「我的菜品」或「全团菜品合计」，见 priceLabel -->
     <view class="price-info">
+      <view class="price-label-line" wx:if="{{groupOrder.priceLabel}}">{{groupOrder.priceLabel}}</view>
       <view class="price-row">
         <view class="group-price">¥{{groupOrder.groupPrice}}</view>
-        <view class="original-price">¥{{groupOrder.originalPrice}}</view>
+        <view class="original-price" wx:if="{{groupOrder.originalPrice && groupOrder.originalPrice !== '0.00'}}">¥{{groupOrder.originalPrice}}</view>
+      </view>
+      <view class="price-breakdown">
+        <text class="bd-line">全团菜品（各席所选之和·不含配送）¥{{groupOrder.groupGoodsSubtotal}}</text>
+        <text class="bd-line">商家配送费 ¥{{groupOrder.merchantDeliveryFee}}，当前人均分摊约 ¥{{groupOrder.deliveryPerPerson}}</text>
+        <text class="bd-line" wx:if="{{hasJoined}}">我的菜品小计 ¥{{groupOrder.myGoodsSubtotal}}</text>
+        <text class="bd-line hint" wx:if="{{hasMyUnpaidSlot && groupOrder.myNextUnpaidEstimatedPay}}">待支付本席约 ¥{{groupOrder.myNextUnpaidEstimatedPay}}（含配送分摊，与实付一致）</text>
       </view>
     </view>
   </view>
@@ -65,6 +72,8 @@
     </view>
   </view>
 
+  <view class="captain-tip" wx:if="{{captainNavTip}}">{{captainNavTip}}</view>
+
   <!-- 底部操作栏 -->
   <view class="bottom-bar">
     <view class="share-btn" bindtap="onShareAppMessage">
@@ -89,13 +98,23 @@
     </block>
     <!-- 优先去支付本人未付席位；未满员可再占一席（含发起人自占第二席，便于单账号调试） -->
     <block wx:elif="{{hasMyUnpaidSlot}}">
-      <button class="pay-btn" bindtap="goToPay">去支付</button>
+      <view class="bottom-bar-right">
+        <button wx:if="{{showCreatorCancel}}" class="cancel-order-btn" bindtap="onCreatorCancelOrder">取消订单(退款)</button>
+        <button class="pay-btn flex-grow" bindtap="goToPay">去支付</button>
+      </view>
     </block>
     <block wx:elif="{{canJoinMore}}">
-      <button class="join-btn" bindtap="joinGroupOrder">立即参团</button>
+      <view wx:if="{{isCreator && showCreatorCancel}}" class="bottom-bar-right">
+        <button class="cancel-order-btn" bindtap="onCreatorCancelOrder">取消订单(退款)</button>
+        <button class="join-btn flex-grow" bindtap="joinGroupOrder">立即参团</button>
+      </view>
+      <button wx:else class="join-btn" bindtap="joinGroupOrder">立即参团</button>
     </block>
     <block wx:elif="{{isCreator}}">
-      <button class="invite-btn" open-type="share">邀请好友</button>
+      <view class="bottom-bar-right">
+        <button wx:if="{{showCreatorCancel}}" class="cancel-order-btn" bindtap="onCreatorCancelOrder">取消订单(退款)</button>
+        <button class="invite-btn flex-grow" open-type="share">邀请好友</button>
+      </view>
     </block>
     <block wx:else>
       <button class="joined-btn" open-type="share">已参团</button>

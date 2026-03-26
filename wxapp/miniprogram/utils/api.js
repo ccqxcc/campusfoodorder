@@ -347,6 +347,11 @@ const api = {
       return request(`/group_orders/${groupOrderId}/quit`, 'POST');
     },
 
+    // 放弃未支付的参团席位（离开支付页时调用）
+    abandonUnpaidGroupSlot: (groupOrderId, data = {}) => {
+      return request(`/group_orders/${groupOrderId}/abandon_unpaid`, 'POST', data);
+    },
+
     // 新增：获取我的"拼单中"（未成团）列表
     getMyPendingGroups: (params) => {
       return request('/user/group_orders/pending', 'GET', params);

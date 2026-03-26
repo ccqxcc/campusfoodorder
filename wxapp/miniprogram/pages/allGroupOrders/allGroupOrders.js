@@ -83,6 +83,9 @@ Page({
       }
     }
 
+    const canJoin = order.can_join === true;
+    const st = order.status;
+    const ctaLabel = canJoin ? '去拼单' : (st === 1 ? '查看（待全员支付）' : '查看拼单');
     return {
       id: order.id,
       productName: order.main_item ? order.main_item.name : (order.merchant ? order.merchant.name + '拼单' : '未知商品'),
@@ -96,7 +99,10 @@ Page({
       creatorAvatar: order.creator ? order.creator.avatar : '/images/default-avatar.png',
       currentPeople: order.current_persons,
       totalPeople: order.required_persons,
-      // statusText: order.status_text // 可以保留用于调试或其他显示
+      paidPersons: order.paid_persons != null ? order.paid_persons : 0,
+      rawStatus: st,
+      canJoin,
+      ctaLabel,
     };
   },
 
@@ -160,6 +166,16 @@ Page({
             wx.navigateTo({ url: '/pages/login/login' });
           }, 1500);
         }
+      });
+      return;
+    }
+    const raw = e && e.currentTarget && e.currentTarget.dataset
+      ? e.currentTarget.dataset.canJoin
+      : undefined;
+    const canJoin = raw === true || raw === 'true';
+    if (!canJoin) {
+      wx.navigateTo({
+        url: `/pages/groupOrderDetail/groupOrderDetail?id=${id}`
       });
       return;
     }

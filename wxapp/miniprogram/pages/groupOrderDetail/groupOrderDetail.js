@@ -13,6 +13,12 @@ Page({
       merchantName: '',
       merchantId: null,
       groupPrice: '0.00',
+      priceLabel: '',
+      groupGoodsSubtotal: '0.00',
+      merchantDeliveryFee: '0.00',
+      deliveryPerPerson: '0.00',
+      myGoodsSubtotal: '0.00',
+      myNextUnpaidEstimatedPay: '',
       originalPrice: '0.00',
       currentPeople: 0,
       totalPeople: 0,
@@ -34,6 +40,11 @@ Page({
 
     // 是否是拼单创建者
     isCreator: false,
+
+    // 团长且拼单进行中：可取消整单（未有人支付时）
+    showCreatorCancel: false,
+    // 团长场景提示：仅本人席位 / 仅自己一人团
+    captainNavTip: '',
 
     // 是否已支付
     isPaid: false,
@@ -137,6 +148,12 @@ Page({
         merchantName: '',
         merchantId: null,
         groupPrice: '0.00',
+        priceLabel: '',
+        groupGoodsSubtotal: '0.00',
+        merchantDeliveryFee: '0.00',
+        deliveryPerPerson: '0.00',
+        myGoodsSubtotal: '0.00',
+        myNextUnpaidEstimatedPay: '',
         originalPrice: '0.00',
         currentPeople: 0,
         totalPeople: 0,
@@ -147,6 +164,8 @@ Page({
       canJoinMore: false,
       hasMyUnpaidSlot: false,
       isCreator: false,
+      showCreatorCancel: false,
+      captainNavTip: '',
       hasJoined: false,
       isPaid: false
     });
@@ -173,6 +192,12 @@ Page({
         merchantName: '',
         merchantId: null,
         groupPrice: '0.00',
+        priceLabel: '加载中',
+        groupGoodsSubtotal: '0.00',
+        merchantDeliveryFee: '0.00',
+        deliveryPerPerson: '0.00',
+        myGoodsSubtotal: '0.00',
+        myNextUnpaidEstimatedPay: '',
         currentPeople: 0,
         totalPeople: 0,
         description: ''
@@ -196,6 +221,41 @@ Page({
           endTimeMs = Date.now() + 3600000;
         }
 
+        const gGoods = groupDataFromApi.group_goods_subtotal != null
+          ? parseFloat(groupDataFromApi.group_goods_subtotal)
+          : (groupDataFromApi.total_price != null ? parseFloat(groupDataFromApi.total_price) : 0);
+        const dMerc = groupDataFromApi.merchant_delivery_fee != null
+          ? parseFloat(groupDataFromApi.merchant_delivery_fee)
+          : 0;
+        const dPer = groupDataFromApi.delivery_fee_per_person != null
+          ? parseFloat(groupDataFromApi.delivery_fee_per_person)
+          : 0;
+        const myG = groupDataFromApi.my_goods_subtotal != null
+          ? parseFloat(groupDataFromApi.my_goods_subtotal)
+          : 0;
+        const myNextUnpaid = groupDataFromApi.my_next_unpaid_estimated_pay != null
+          ? parseFloat(groupDataFromApi.my_next_unpaid_estimated_pay)
+          : null;
+
+        const apiRole = groupDataFromApi.user_role_in_group || 'none';
+        const canJoinMore = groupDataFromApi.can_join_more === true;
+        const hasMyUnpaidSlot = groupDataFromApi.has_my_unpaid_slot === true;
+        const isCreator = apiRole === 'creator';
+        const hasJoined = apiRole === 'creator' || apiRole === 'participant';
+
+        let headerPrice = '0.00';
+        let priceLabel = '全团菜品合计';
+        if (hasMyUnpaidSlot && myNextUnpaid != null && !Number.isNaN(myNextUnpaid)) {
+          headerPrice = myNextUnpaid.toFixed(2);
+          priceLabel = '本席预计支付';
+        } else if (hasJoined) {
+          headerPrice = Number.isNaN(myG) ? '0.00' : myG.toFixed(2);
+          priceLabel = '我的菜品小计';
+        } else {
+          headerPrice = Number.isNaN(gGoods) ? '0.00' : gGoods.toFixed(2);
+          priceLabel = '全团菜品合计';
+        }
+
         const groupOrderForPage = {
           id: groupDataFromApi.id,
           // 将API返回的状态映射为我们需要的状态值
@@ -204,7 +264,13 @@ Page({
           productImage: groupDataFromApi.merchant && groupDataFromApi.merchant.logo ? groupDataFromApi.merchant.logo : 'https://img.yzcdn.cn/vant/cat.jpeg',
           merchantName: groupDataFromApi.merchant && groupDataFromApi.merchant.name ? groupDataFromApi.merchant.name : "未知商家",
           merchantId: groupDataFromApi.merchant && groupDataFromApi.merchant.id ? groupDataFromApi.merchant.id : null,
-          groupPrice: groupDataFromApi.total_price ? parseFloat(groupDataFromApi.total_price).toFixed(2) : "0.00",
+          groupPrice: headerPrice,
+          priceLabel,
+          groupGoodsSubtotal: Number.isNaN(gGoods) ? '0.00' : gGoods.toFixed(2),
+          merchantDeliveryFee: Number.isNaN(dMerc) ? '0.00' : dMerc.toFixed(2),
+          deliveryPerPerson: Number.isNaN(dPer) ? '0.00' : dPer.toFixed(2),
+          myGoodsSubtotal: Number.isNaN(myG) ? '0.00' : myG.toFixed(2),
+          myNextUnpaidEstimatedPay: (myNextUnpaid != null && !Number.isNaN(myNextUnpaid)) ? myNextUnpaid.toFixed(2) : '',
           originalPrice: groupDataFromApi.originalPrice ? parseFloat(groupDataFromApi.originalPrice).toFixed(2) : "0.00",
           currentPeople: groupDataFromApi.current_persons,
           totalPeople: groupDataFromApi.required_persons,
@@ -215,11 +281,16 @@ Page({
         const participantsForPage = groupDataFromApi.participants ? groupDataFromApi.participants.map(p => ({
           participantId: p.participant_id,
           id: p.participant_id,
+          userId: p.user_id,
           avatar: p.avatar,
           nickname: p.nickname,
           isLeader: p.is_creator,
+          isPaid: !!p.is_paid,
           joinTime: p.join_time || new Date().toLocaleString(),
-          items: p.items
+          items: p.items,
+          estimatedPay: p.estimated_pay != null && !Number.isNaN(parseFloat(p.estimated_pay))
+            ? parseFloat(p.estimated_pay).toFixed(2)
+            : null
         })) : [];
 
         // 提取第一个参与者的第一个商品作为主要商品信息 (如果适用)
@@ -229,11 +300,6 @@ Page({
             groupOrderForPage.productImage = mainProduct.food_image || 'https://img.yzcdn.cn/vant/cat.jpeg';
         }
 
-        const apiRole = groupDataFromApi.user_role_in_group || 'none';
-        const canJoinMore = groupDataFromApi.can_join_more === true;
-        const hasMyUnpaidSlot = groupDataFromApi.has_my_unpaid_slot === true;
-        const isCreator = apiRole === 'creator';
-        const hasJoined = apiRole === 'creator' || apiRole === 'participant';
         let isPaid = hasJoined && !hasMyUnpaidSlot;
 
         // 如果从支付页面返回并标记为已支付，保持这个状态
@@ -257,6 +323,23 @@ Page({
           groupDataFromApi.status
         );
 
+        const showCreatorCancel =
+          isCreator && groupOrderForPage.status === '进行中';
+        let captainNavTip = '';
+        if (showCreatorCancel && me && me.id != null && participantsForPage.length > 0) {
+          const onlyMe = participantsForPage.every((p) => p.userId === me.id);
+          if (onlyMe && groupOrderForPage.currentPeople === 1 && hasMyUnpaidSlot) {
+            captainNavTip =
+              '可点左上角返回稍后再付；也可「去支付」或「取消订单」结束拼单。';
+          } else if (onlyMe && groupOrderForPage.currentPeople === 1 && !hasMyUnpaidSlot) {
+            captainNavTip =
+              '可点左上角返回，继续等待他人参团；也可点击下方「取消订单」结束拼单。';
+          } else if (onlyMe && groupOrderForPage.currentPeople > 1) {
+            captainNavTip =
+              '当前参团席位均为本人账号，可继续支付未付席位，或取消整单。';
+          }
+        }
+
         this.setData({
           groupOrder: groupOrderForPage,
           participants: participantsForPage,
@@ -265,6 +348,8 @@ Page({
           isPaid: isPaid,
           canJoinMore: canJoinMore,
           hasMyUnpaidSlot: hasMyUnpaidSlot,
+          showCreatorCancel: showCreatorCancel,
+          captainNavTip: captainNavTip,
           shareParams: {
             title: `一起拼${groupOrderForPage.productName}，还差${groupOrderForPage.totalPeople - groupOrderForPage.currentPeople}人`,
             path: `/pages/groupOrderDetail/groupOrderDetail?id=${groupOrderForPage.id}`,
@@ -436,11 +521,25 @@ Page({
   goToPay: function() {
     console.log("前往支付");
 
-    // 构建支付页面URL，传递更多参数
+    const parts = this.data.participants || [];
+    const pid = this.data.pendingParticipantId;
+    let payAmount = this.data.groupOrder.groupPrice;
+    if (pid != null && pid !== '') {
+      const row = parts.find((p) => String(p.participantId) === String(pid));
+      if (row && row.estimatedPay) payAmount = row.estimatedPay;
+    } else {
+      const me = auth.getUserInfo();
+      if (me && me.id != null) {
+        const row = parts.find((p) => p.userId === me.id && !p.isPaid);
+        if (row && row.estimatedPay) payAmount = row.estimatedPay;
+      }
+    }
+
+    // 构建支付页面URL（amount 仅作展示；实付以后端 /api/payment/create 为准）
     let paymentUrl = `/pages/payment/payment?` +
       `groupOrderId=${this.data.groupOrder.id}` +
       `&orderId=${this.data.groupOrder.id}` +
-      `&amount=${this.data.groupOrder.groupPrice}` +
+      `&amount=${encodeURIComponent(payAmount)}` +
       `&from=groupOrder` +
       `&productName=${encodeURIComponent(this.data.groupOrder.productName)}` +
       `&description=${encodeURIComponent('参与拼单')}`;
@@ -459,6 +558,45 @@ Page({
   viewMerchant: function() {
     wx.navigateTo({
       url: `/pages/merchantDetail/merchantDetail?id=${this.data.groupOrder.merchantId}`
+    });
+  },
+
+  /** 团长取消整单（无人已支付时）；对接 POST /api/group_orders/:id/cancel */
+  onCreatorCancelOrder: function () {
+    if (!this.data.isCreator || !this.data.showCreatorCancel) return;
+    const id = this.data.groupOrder.id;
+    if (!id) return;
+    wx.showModal({
+      title: '取消订单',
+      content:
+        '确认取消该拼单？若无人完成支付，整单将关闭；若有席位已付请使用客服退款流程。',
+      confirmText: '取消订单',
+      cancelText: '再想想',
+      success: async (res) => {
+        if (!res.confirm) return;
+        wx.showLoading({ title: '处理中…', mask: true });
+        try {
+          const apiRes = await GroupOrderService.cancel(id);
+          wx.hideLoading();
+          if (apiRes && apiRes.code === 200) {
+            wx.showToast({ title: '已取消', icon: 'success', duration: 1500 });
+            setTimeout(() => {
+              wx.navigateBack({ fail: () => {
+                wx.switchTab({ url: '/pages/home/home' });
+              } });
+            }, 400);
+          } else {
+            wx.showToast({
+              title: (apiRes && apiRes.message) || '无法取消',
+              icon: 'none',
+              duration: 2800,
+            });
+          }
+        } catch (e) {
+          wx.hideLoading();
+          wx.showToast({ title: '网络错误', icon: 'none' });
+        }
+      },
     });
   },
 

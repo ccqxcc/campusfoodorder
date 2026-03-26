@@ -78,10 +78,12 @@
               </view>
               <view class="group-status">
                 <text class="people-count">{{item.currentPeople}}/{{item.totalPeople}}人</text>
+                <text class="paid-hint" wx:if="{{item.rawStatus === 1}}">·待全员支付</text>
+                <text class="time-left" wx:if="{{item.paidPersons != null && item.paidPersons > 0}}">已付{{item.paidPersons}}人 </text>
                 <text class="time-left">剩{{item.timeLeft}}</text>
               </view>
             </view>
-            <button class="join-btn" catchtap="handleJoinGroupOrder" data-id="{{item.id}}">去拼单</button>
+            <button class="join-btn" catchtap="handleJoinGroupOrder" data-id="{{item.id}}" data-can-join="{{item.canJoin}}">{{item.ctaLabel}}</button>
           </view>
         </view>
       </view>

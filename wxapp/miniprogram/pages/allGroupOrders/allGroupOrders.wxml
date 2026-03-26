@@ -18,6 +18,8 @@
           </view>
           <view class="status-info">
             <text class="people-needed">{{item.peopleNeededText || '获取中...'}}</text>
+            <text class="pay-hint" wx:if="{{item.rawStatus === 1}}">·待全员支付 </text>
+            <text class="time-left" wx:if="{{item.paidPersons > 0}}">已付{{item.paidPersons}}人 </text>
             <text class="time-left">剩 {{item.timeLeft || '计算中...'}}</text>
           </view>
         </view>
@@ -26,7 +28,7 @@
           <text class="creator-name">{{item.creatorName || '匿名用户'}} 发起</text>
         </view>
       </view>
-      <button class="join-button" catchtap="handleJoinGroupOrder" data-id="{{item.id}}">去拼单</button>
+      <button class="join-button" catchtap="handleJoinGroupOrder" data-id="{{item.id}}" data-can-join="{{item.canJoin}}">{{item.ctaLabel}}</button>
     </view>
   </view>
 

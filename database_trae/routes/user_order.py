@@ -755,17 +755,15 @@ def get_order_count():
             .filter(Order.user_id == user_id, Order.status == 4, OrderRating.id == None)\
             .count()
 
-        # 新增：用户相关的"拼单中"（未成团）的数量
-        # 状态为0 (拼单中) 的 GroupOrder
+        # 用户相关「进行中的拼单」：0=招募中，1=已满员待全员支付（未满员/待付清前都应计入）
         # 1. 用户是创建者的拼单
         created_grouping_orders = db.session.query(GroupOrder.id)\
-            .filter(GroupOrder.creator_id == user_id, GroupOrder.status == 0).subquery()
+            .filter(GroupOrder.creator_id == user_id, GroupOrder.status.in_([0, 1])).subquery()
 
-        # 2. 用户是参与者的拼单 (非创建者，避免重复计数，虽然 status=0 暗示未满员)
-        #    通过 GroupOrderParticipant 找到用户参与的拼单ID，然后join GroupOrder 筛选 status=0
+        # 2. 用户是参与者的拼单 (非创建者，避免重复计数)
         participated_grouping_orders = db.session.query(GroupOrder.id)\
             .join(GroupOrderParticipant, GroupOrder.id == GroupOrderParticipant.group_order_id)\
-            .filter(GroupOrderParticipant.user_id == user_id, GroupOrder.status == 0).subquery()
+            .filter(GroupOrderParticipant.user_id == user_id, GroupOrder.status.in_([0, 1])).subquery()
 
         # 合并两者并去重计数
         # 使用 union 然后 count distinct id
@@ -774,15 +772,15 @@ def get_order_count():
 
         query_creator = db.session.query(GroupOrder.id).filter(
             GroupOrder.creator_id == user_id,
-            GroupOrder.status == 0
+            GroupOrder.status.in_([0, 1])
         )
 
         query_participant = db.session.query(GroupOrder.id).join(
             GroupOrderParticipant, GroupOrder.id == GroupOrderParticipant.group_order_id
         ).filter(
             GroupOrderParticipant.user_id == user_id,
-            GroupOrder.status == 0,
-            GroupOrder.creator_id != user_id # 避免与创建者重复
+            GroupOrder.status.in_([0, 1]),
+            GroupOrder.creator_id != user_id  # 避免与创建者重复
         )
 
         # 合并两部分查询的ID，然后去重计数

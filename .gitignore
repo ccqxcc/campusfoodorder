@@ -49,3 +49,17 @@ desktop.ini
 
 # Node（若前端日后引入）
 node_modules/
+
+#
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.ico
+*.webp
+*.svg
+*.ico
+*.webp
+*.svg

@@ -552,6 +552,10 @@ Page({
           const rawProductImage = order.main_item ? order.main_item.image_url : 'https://img.yzcdn.cn/vant/cat.jpeg';
           const safeProductImage = await this.toSafeImagePath(rawProductImage, 'https://img.yzcdn.cn/vant/cat.jpeg');
 
+          const canJoin = order.can_join === true;
+          const st = order.status;
+          const ctaLabel = canJoin ? '去拼单' : (st === 1 ? '查看（待全员支付）' : '查看拼单');
+          const paidP = order.paid_persons != null ? order.paid_persons : 0;
           return {
             id: order.id,
             productName: order.main_item ? order.main_item.name : '未知商品',
@@ -561,6 +565,10 @@ Page({
             // originalPrice: order.main_item && order.main_item.original_price ? parseFloat(order.main_item.original_price).toFixed(2) : null, // 如果后端main_item有原价
             currentPeople: order.current_persons,
             totalPeople: order.required_persons,
+            paidPersons: paidP,
+            rawStatus: st,
+            canJoin,
+            ctaLabel,
             peopleNeededText: peopleNeededText, // 例如 "差2人" 或 "5人已拼"
             timeLeft: order.remaining_time > 0 ? this.formatTimeLeft(order.remaining_time) : '已结束', // API返回的是秒
             statusText: order.status_text, // 保留原始 status_text
@@ -744,6 +752,17 @@ Page({
       return;
     }
 
+    const raw = e && e.currentTarget && e.currentTarget.dataset
+      ? e.currentTarget.dataset.canJoin
+      : undefined;
+    const canJoin = raw === true || raw === 'true';
+    if (!canJoin) {
+      wx.navigateTo({
+        url: `/pages/groupOrderDetail/groupOrderDetail?id=${id}`
+      });
+      return;
+    }
+
     wx.navigateTo({
       url: `/pages/groupOrderDetail/groupOrderDetail?id=${id}`
     });
@@ -805,10 +824,19 @@ Page({
               }
             }
 
+            const canJoin = newOrder.can_join === true;
+            const st = newOrder.status;
+            const ctaLabel = canJoin ? '去拼单' : (st === 1 ? '查看（待全员支付）' : '查看拼单');
+            const paidP = newOrder.paid_persons != null ? newOrder.paid_persons : 0;
             // 更新拼单数据
             currentOrders[index] = {
               ...currentOrders[index],
               currentPeople: newOrder.current_persons,
+              totalPeople: newOrder.required_persons,
+              paidPersons: paidP,
+              rawStatus: st,
+              canJoin,
+              ctaLabel,
               peopleNeededText: peopleNeededText,
               timeLeft: newOrder.remaining_time > 0 ? this.formatTimeLeft(newOrder.remaining_time) : '已结束',
               statusText: newOrder.status_text

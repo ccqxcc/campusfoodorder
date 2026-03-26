@@ -31,6 +31,10 @@ function quit(groupOrderId) {
   return api.groupOrder.quitGroupOrder(groupOrderId);
 }
 
+function abandonUnpaid(groupOrderId, data) {
+  return api.groupOrder.abandonUnpaidGroupSlot(groupOrderId, data || {});
+}
+
 function listMyPending(params) {
   return api.groupOrder.getMyPendingGroups(params);
 }
@@ -47,6 +51,7 @@ module.exports = {
   getDetail,
   cancel,
   quit,
+  abandonUnpaid,
   listMyPending,
   getStatusUpdates,
 };

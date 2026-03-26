@@ -83,6 +83,27 @@ def user_has_unpaid_group_slot(user_id, group_order):
     return False
 
 
+def sync_group_order_status_with_participants(group_order):
+    """人数与 status 对齐：未满员不得保持 1；人数已满应为 1（待全员支付）。"""
+    if group_order.status not in (0, 1):
+        return
+    cnt = GroupOrderParticipant.query.filter_by(group_order_id=group_order.id).count()
+    req = group_order.required_persons
+    if cnt >= req and group_order.status == 0:
+        group_order.status = 1
+    elif cnt < req and group_order.status == 1:
+        group_order.status = 0
+
+
+def count_group_paid_participants(group_order_id):
+    n = 0
+    for p in GroupOrderParticipant.query.filter_by(group_order_id=group_order_id).all():
+        o = get_order_for_group_participant(p)
+        if o and o.status >= 1:
+            n += 1
+    return n
+
+
 def serialize_order_for_merchant_ws(order):
     """
     给商家 WebSocket 的 order_created 使用的“列表项字段”。
@@ -143,10 +164,11 @@ def get_nearby_group_orders():
     updated_since_str = request.args.get('updated_since') # 新增参数
     exclude_ids_str = request.args.get('exclude_ids') # 新增参数
 
-    # 构建查询
+    # 构建查询：0=拼单中（未满员），1=已满员待全员支付；两者均应出现在「可参与/待付款」列表中
+    # 仅 status==0 会导致用户加最后一席变 status=1 后，首页 nearby 再也查不到该拼单
     query = GroupOrder.query.filter(
-        GroupOrder.status == 0,  # 拼单中
-        GroupOrder.deadline > datetime.datetime.now()  # 未过期
+        GroupOrder.status.in_([0, 1]),
+        GroupOrder.deadline > datetime.datetime.now(),  # 未过期
     )
 
     if merchant_id:
@@ -187,6 +209,14 @@ def get_nearby_group_orders():
     pagination = query.paginate(page=page, per_page=per_page, error_out=False)
     group_orders = pagination.items
 
+    for go in group_orders:
+        sync_group_order_status_with_participants(go)
+    try:
+        db.session.commit()
+    except Exception as ex:
+        db.session.rollback()
+        print(f"[nearby] sync group status failed: {ex}")
+
     result = []
     for group_order in group_orders:
         # 计算剩余时间（秒）
@@ -194,14 +224,29 @@ def get_nearby_group_orders():
         if remaining_time < 0:
             remaining_time = 0
 
-        # 计算当前参与人数
-        current_persons = len(group_order.participants)
+        # 当前参团席位数（以 DB 为准）
+        current_persons = GroupOrderParticipant.query.filter_by(
+            group_order_id=group_order.id
+        ).count()
+        paid_persons = count_group_paid_participants(group_order.id)
+        can_join = (
+            group_order.status == 0
+            and current_persons < group_order.required_persons
+            and group_order.deadline > datetime.datetime.now()
+        )
 
         # 计算总价
         total_price = 0
         for participant in group_order.participants:
             for item in participant.items:
                 total_price += item.price * item.quantity
+
+        if group_order.status == 1:
+            list_status_text = "已满员，待全员支付"
+        elif current_persons < group_order.required_persons:
+            list_status_text = f"差{group_order.required_persons - current_persons}人成团"
+        else:
+            list_status_text = "拼单中"
 
         result.append({
             'id': group_order.id,
@@ -217,10 +262,12 @@ def get_nearby_group_orders():
             },
             'current_persons': current_persons,
             'required_persons': group_order.required_persons,
+            'paid_persons': paid_persons,
+            'can_join': can_join,
             'delivery_address': group_order.address.address_detail,
             'deadline': group_order.deadline.strftime('%Y-%m-%d %H:%M:%S'),
             'status': group_order.status,
-            'status_text': f"差{group_order.required_persons - current_persons}人成团" if current_persons < group_order.required_persons else "已满员" if group_order.status == 1 else "拼单中",
+            'status_text': list_status_text,
             'remaining_time': remaining_time,
             'total_price': total_price,
             'main_item': None
@@ -565,8 +612,10 @@ def join_group_order(group_order_id):
     if not group_order:
         return api_response(404, '拼单不存在')
 
-    # 检查拼单状态
-    if group_order.status != 0:
+    sync_group_order_status_with_participants(group_order)
+
+    # 检查拼单状态（0/1 均可参团，1 仅在人满待支付且计数异常时已由 sync 回落）
+    if group_order.status not in [0, 1]:
         return api_response(400, '该拼单已结束或已取消')
 
     # 检查截止时间
@@ -688,7 +737,7 @@ def get_group_order_detail(group_order_id):
     if remaining_time < 0:
         remaining_time = 0
 
-    # 计算总价
+    # 全团菜品小计（各席位所选商品金额之和，不含配送费）
     total_price = 0
 
     participant_rows = (
@@ -697,6 +746,9 @@ def get_group_order_detail(group_order_id):
         .all()
     )
     current_persons = len(participant_rows)
+    merchant_delivery = float(group_order.merchant.delivery_fee or 0)
+    n = max(current_persons, 1)
+    per_person_delivery = merchant_delivery / n
 
     # 构建参与者列表（DB 顺序稳定；含 participant_id 供多席位区分）
     participants_data = []
@@ -719,6 +771,8 @@ def get_group_order_detail(group_order_id):
             })
 
         o = get_order_for_group_participant(participant)
+        # 与支付下单一致：每席订单的 delivery_fee = 商家配送费 / 当前参团人数
+        est_pay = round(float(participant_total) + float(per_person_delivery), 2)
         participants_data.append({
             'participant_id': participant.id,
             'user_id': participant.user_id,
@@ -727,7 +781,8 @@ def get_group_order_detail(group_order_id):
             'is_creator': participant.is_creator,
             'is_paid': bool(o and o.status >= 1),
             'items': items_data,
-            'total_price': participant_total
+            'total_price': participant_total,
+            'estimated_pay': est_pay,
         })
 
     uid = g.current_user.id
@@ -741,6 +796,15 @@ def get_group_order_detail(group_order_id):
 
     can_join_more = group_order.status == 0 and current_persons < group_order.required_persons
     has_my_unpaid_slot = user_has_unpaid_group_slot(uid, group_order)
+
+    my_goods_subtotal = sum(
+        pd['total_price'] for pd in participants_data if pd['user_id'] == uid
+    )
+    my_next_unpaid_estimated_pay = None
+    for pd in participants_data:
+        if pd['user_id'] == uid and not pd['is_paid']:
+            my_next_unpaid_estimated_pay = pd['estimated_pay']
+            break
 
     return api_response(message='获取成功', data={
         'id': group_order.id,
@@ -770,7 +834,13 @@ def get_group_order_detail(group_order_id):
             else '已取消'
         ),
         'remaining_time': remaining_time,
+        # total_price：全团「菜品」小计之和（非单人价、不含配送费）；旧前端误用作拼单价易歧义
         'total_price': total_price,
+        'group_goods_subtotal': total_price,
+        'merchant_delivery_fee': merchant_delivery,
+        'delivery_fee_per_person': round(per_person_delivery, 2),
+        'my_goods_subtotal': round(float(my_goods_subtotal), 2),
+        'my_next_unpaid_estimated_pay': my_next_unpaid_estimated_pay,
         'participants': participants_data,
         'user_role_in_group': user_role_in_group,
         'can_join_more': can_join_more,
@@ -797,7 +867,29 @@ def cancel_group_order(group_order_id):
     if group_order.status not in [0, 1]:  # 只有拼单中或已满员的拼单可以取消
         return api_response(400, '该拼单已完成或已取消，无法取消')
 
-    # 更新拼单状态
+    if count_group_paid_participants(group_order_id) > 0:
+        return api_response(
+            400,
+            '已有席位支付成功，无法在线取消整单，如需退款请联系客服',
+        )
+
+    participant_rows = (
+        GroupOrderParticipant.query.filter_by(group_order_id=group_order_id)
+        .order_by(GroupOrderParticipant.id)
+        .all()
+    )
+    deleted_orders = set()
+    for p in participant_rows:
+        o = get_order_for_group_participant(p)
+        if o and o.id not in deleted_orders:
+            deleted_orders.add(o.id)
+            db.session.query(OrderItem).filter_by(order_id=o.id).delete()
+            db.session.query(OrderTimeline).filter_by(order_id=o.id).delete()
+            db.session.delete(o)
+        for it in list(p.items):
+            db.session.delete(it)
+        db.session.delete(p)
+
     group_order.status = 3  # 已取消
     db.session.commit()
 
@@ -853,6 +945,91 @@ def quit_group_order(group_order_id):
         'current_persons': current_persons,
         'required_persons': group_order.required_persons
     })
+
+
+@bp.route('/api/group_orders/<int:group_order_id>/abandon_unpaid', methods=['POST'])
+@token_required
+@user_required
+def abandon_unpaid_group_slot(group_order_id):
+    """
+    用户进入支付页后未成功支付即离开（小程序 onUnload），视为放弃该席位。
+    删除未支付参与记录并同步拼单状态，空团则标记已取消。
+    """
+    data = request.json or {}
+    user = g.current_user
+    group_order = GroupOrder.query.get(group_order_id)
+    if not group_order:
+        return api_response(404, '拼单不存在')
+    if group_order.status not in [0, 1]:
+        return api_response(400, '该拼单已结束或已取消')
+
+    pid_hint = data.get('participant_id') or data.get('group_order_participant_id')
+    rows = (
+        GroupOrderParticipant.query.filter_by(
+            group_order_id=group_order_id, user_id=user.id
+        )
+        .order_by(GroupOrderParticipant.id)
+        .all()
+    )
+    if not rows:
+        return api_response(404, '您未加入该拼单')
+
+    participant = None
+    if pid_hint is not None:
+        try:
+            pid_int = int(pid_hint)
+        except (TypeError, ValueError):
+            return api_response(400, 'participant_id 无效')
+        for p in rows:
+            if p.id == pid_int:
+                participant = p
+                break
+        if not participant:
+            return api_response(404, '未找到该拼单席位')
+    else:
+        for p in rows:
+            o = get_order_for_group_participant(p)
+            if o is None or o.status == 0:
+                participant = p
+                break
+        if not participant:
+            return api_response(400, '没有待支付的拼单席位')
+
+    o = get_order_for_group_participant(participant)
+    if o and o.status >= 1:
+        return api_response(400, '该席位已支付，无法放弃')
+
+    # 仅当存在「其他用户」的参团席位时禁止团长从支付页放弃（同账号多席可放弃单席）
+    if participant.is_creator:
+        other_users = (
+            GroupOrderParticipant.query.filter_by(group_order_id=group_order_id)
+            .filter(GroupOrderParticipant.user_id != user.id)
+            .count()
+        )
+        if other_users > 0:
+            return api_response(
+                400,
+                '您是团长且仍有其他成员参团，请从拼单详情使用「取消订单」',
+            )
+
+    db.session.delete(participant)
+    db.session.flush()
+    remaining = GroupOrderParticipant.query.filter_by(
+        group_order_id=group_order_id
+    ).count()
+    if remaining == 0:
+        group_order.status = 3
+    else:
+        sync_group_order_status_with_participants(group_order)
+    db.session.commit()
+
+    return api_response(message='已放弃未支付的参团席位', data={
+        'group_order_id': group_order_id,
+        'status': group_order.status,
+        'current_persons': remaining,
+        'required_persons': group_order.required_persons,
+    })
+
 
 # 新增：轻量级拼单状态查询接口
 @bp.route('/api/group_orders/status_updates', methods=['GET'])

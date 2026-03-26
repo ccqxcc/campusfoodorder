@@ -5,6 +5,7 @@
 const PaymentService = require('../../services/PaymentService');
 const OrderService = require('../../services/OrderService');
 const AddressService = require('../../services/AddressService');
+const GroupOrderService = require('../../services/GroupOrderService');
 
 Page({
   data: {
@@ -21,6 +22,7 @@ Page({
     remark: "", // 备注，可选
     groupOrderId: null, // 拼单ID，可选
     groupOrderParticipantId: null, // 拼单席位 id，多席同用户时建议传
+    paymentSucceeded: false, // 支付成功后为 true，onUnload 不再放弃席位
   },
 
   onLoad: function (options) {
@@ -90,6 +92,23 @@ Page({
     this.calculateFinalPrice();
   },
 
+  onUnload: function () {
+    if (this.data.from !== 'groupOrder') {
+      return;
+    }
+    if (!this.data.groupOrderId || this.data.paymentSucceeded) {
+      return;
+    }
+    const gid = parseInt(this.data.groupOrderId, 10);
+    if (!Number.isFinite(gid)) return;
+    const payload = {};
+    const pid = this.data.groupOrderParticipantId;
+    if (pid !== null && pid !== undefined && String(pid).trim() !== '') {
+      payload.participant_id = parseInt(pid, 10);
+    }
+    GroupOrderService.abandonUnpaid(gid, payload).catch(() => {});
+  },
+
   // 计算最终价格
   calculateFinalPrice: function() {
     const totalPrice = parseFloat(this.data.totalPrice);
@@ -146,6 +165,7 @@ Page({
           }
           const oid = payRes.data && payRes.data.order_id;
           if (oid != null) this.setData({ orderId: String(oid) });
+          this.setData({ paymentSucceeded: true });
           this.handlePaymentSuccess();
         })
         .catch((e) => {
@@ -170,6 +190,7 @@ Page({
 
   // 支付成功处理
   handlePaymentSuccess: function() {
+    this.setData({ paymentSucceeded: true });
     // 显示支付成功提示
     wx.showToast({
       title: '支付成功',

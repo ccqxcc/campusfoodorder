@@ -98,6 +98,31 @@ def ensure_order_status_data_consistency(app) -> None:
         print("[ensure_order_status_data_consistency] 跳过或失败:", e)
 
 
+def ensure_default_campus_buildings(app) -> None:
+    """
+    若 campus 表为空，写入默认校区与楼栋，供 /api/config/campus 与地址编辑页使用。
+    与 run.py 中示例地址「东校区 / 1号宿舍楼」一致；已有数据时不修改。
+    """
+    if app.config.get("TESTING"):
+        return
+    try:
+        from models import Building, Campus
+
+        if Campus.query.count() > 0:
+            return
+
+        c = Campus(name="东校区")
+        db.session.add(c)
+        db.session.flush()
+        for bname in ("1号宿舍楼", "2号宿舍楼", "图书馆", "食堂"):
+            db.session.add(Building(name=bname, campus_id=c.id))
+        db.session.commit()
+        print("[ensure_default_campus_buildings] 已写入默认校区「东校区」及楼栋")
+    except Exception as e:
+        db.session.rollback()
+        print("[ensure_default_campus_buildings] 跳过或失败:", e)
+
+
 def init_db_tables(app) -> None:
     """创建全部表并执行 SQLite 补丁"""
     with app.app_context():
@@ -105,4 +130,5 @@ def init_db_tables(app) -> None:
         ensure_user_password_auth_columns(app)
         ensure_order_group_order_participant_id(app)
         ensure_order_status_data_consistency(app)
+        ensure_default_campus_buildings(app)
 
