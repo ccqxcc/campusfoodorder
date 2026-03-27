@@ -400,6 +400,11 @@ const api = {
       return request('/orders/count', 'GET');
     },
 
+    // 消费统计（周期与商家销售统计参数一致）
+    getConsumptionStatistics: (params) => {
+      return request('/user/statistics/consumption', 'GET', params || {});
+    },
+
     // 删除订单记录（若后端未开放则返回 404）
     deleteOrder: (orderId) => {
       return request(`/orders/${orderId}`, 'DELETE');

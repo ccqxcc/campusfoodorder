@@ -22,6 +22,8 @@ def get_merchant_info():
     elif not logo_url: # Handles None or empty string from DB
         logo_url = "" # Return empty string if no logo
 
+    bal = float(getattr(merchant, "balance", 0) or 0)
+
     return api_response(message='获取成功', data={
         'id': merchant.id,
         'name': merchant.name,
@@ -34,6 +36,7 @@ def get_merchant_info():
         'min_price': merchant.min_price,
         'delivery_fee': merchant.delivery_fee,
         'category': merchant.category,
+        'balance': bal,
         'created_at': merchant.created_at.strftime('%Y-%m-%d %H:%M:%S')
     })
 

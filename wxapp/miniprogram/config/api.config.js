@@ -11,7 +11,7 @@
 const ENVIRONMENTS = {
   dev: {
     // 本地 Flask 默认端口 5000；请改为本机局域网 IP 供真机访问
-    apiRoot: 'http://192.168.31.11:5000'
+    apiRoot: 'http://127.0.0.1:5000'
   },
   staging: {
     apiRoot: 'https://your-staging.example.com'

@@ -322,21 +322,17 @@ Page({
       if (res && res.code === 200 && res.data && res.data.group_order_id) {
         const realGroupOrderId = res.data.group_order_id;
         wx.hideLoading();
-        // 跳转到支付页面，传递真实的 group_order_id
-        // 必须传 groupOrderId：payment 页仅据此走 /api/payment/create；只传 orderId 会误走模拟支付，发起人未在服务端落单，全员付清后无法 finalize 生成正式订单
-        wx.navigateTo({
-          url: `/pages/payment/payment?groupOrderId=${realGroupOrderId}&orderId=${realGroupOrderId}&amount=${this.data.finalPrice}&from=groupOrder&productName=${encodeURIComponent(this.data.productInfo.name)}&description=${encodeURIComponent(`${this.data.groupSize}人拼单,${this.data.timeLimit}小时有效`)}`
+        wx.showToast({
+          title: '拼单已创建，请查看详情后点「去支付」',
+          icon: 'success',
+          duration: 2200
         });
-
-        // 如果用户选择了分享，可以在这里处理分享逻辑 (根据实际需要)
-        if (this.data.shareToGroup || this.data.shareToTimeline) {
-          console.log("用户选择了分享拼单，拼单ID:", realGroupOrderId);
-          // 这里可以保存 realGroupOrderId 和 res.data.share_code，以便 onShareAppMessage 使用
-          this.setData({ 
-            'shareParams.groupOrderId': realGroupOrderId,
-            'shareParams.shareCode': res.data.share_code 
+        // 先进入拼单详情，与参团一致：仅当用户在详情页点击「去支付」再进支付（知情权）
+        setTimeout(() => {
+          wx.redirectTo({
+            url: `/pages/groupOrderDetail/groupOrderDetail?id=${realGroupOrderId}`
           });
-        }
+        }, 400);
 
       } else {
         wx.hideLoading();

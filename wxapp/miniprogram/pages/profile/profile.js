@@ -154,6 +154,10 @@ Page({
     this.navigateToAuthPage(`/pages/myOrders/myOrders?tab=${status}`);
   },
 
+  navigateToConsumptionStatistics: function () {
+    this.navigateToAuthPage('/pages/consumption_statistics/consumption_statistics');
+  },
+
   navigateToAddress: function () {
     this.navigateToAuthPage('/pages/address/address');
   },

@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify
+import json
+
+from flask import Blueprint, current_app, jsonify, request
 
 from auth import api_response, token_required, user_required
 from extensions import db
@@ -112,23 +114,125 @@ def get_campus_config():
 @token_required
 # @user_required # 根据需求，此接口可能不需要特定用户角色，仅需有效token
 def get_app_config():
-    """获取应用全局配置"""
-    # 这里的配置信息可以从配置文件、数据库或环境变量中读取
-    # 作为示例，我们返回一些固定的配置
-    app_config_data = {
-        "app_name": "校园点餐外卖小程序",
-        "version": "1.0.0",
-        "contact_email": "support@example.com",
-        "customer_service_phone": "400-123-4567",
-        "api_base_url": "/api",
-        # 可以添加更多应用级配置项
-        "features": {
-            "group_orders_enabled": True,
-            "notifications_enabled": True
-        },
-        "payment_methods": ["wechat_pay"]
-    }
+    """获取应用全局配置（主要来自 system_setting + settings_catalog）"""
+    try:
+        from services.app_settings import build_app_config_api_dict
+
+        app_config_data = build_app_config_api_dict()
+    except Exception as e:
+        print(f"[get_app_config] fallback: {e}")
+        from settings_catalog import SETTINGS_CATALOG
+
+        app_config_data = {
+            "app_name": SETTINGS_CATALOG["app_name"]["default"],
+            "version": SETTINGS_CATALOG["app_version"]["default"],
+            "contact_email": SETTINGS_CATALOG["contact_email"]["default"],
+            "customer_service_phone": SETTINGS_CATALOG["customer_service_phone"][
+                "default"
+            ],
+            "api_base_url": SETTINGS_CATALOG["api_base_url"]["default"],
+            "group_order_timeout_hours": float(
+                SETTINGS_CATALOG["group_order_timeout_hours"]["default"]
+            ),
+            "group_expire_check_interval_sec": int(
+                SETTINGS_CATALOG["group_expire_check_interval_sec"]["default"]
+            ),
+            "platform_commission_rate_percent": float(
+                SETTINGS_CATALOG["platform_commission_rate_percent"]["default"]
+            ),
+            "features": json.loads(SETTINGS_CATALOG["features_json"]["default"]),
+            "payment_methods": json.loads(
+                SETTINGS_CATALOG["payment_methods_json"]["default"]
+            ),
+        }
     return api_response(code=200, message="获取成功", data=app_config_data)
+
+
+def _require_internal_config_key():
+    expect = current_app.config.get("INTERNAL_CONFIG_KEY") or ""
+    if not expect or request.headers.get("X-Internal-Key") != expect:
+        return False
+    return True
+
+
+@bp.route("/api/internal/system_settings", methods=["GET"])
+def internal_list_system_settings():
+    """
+    列出 catalog 中全部业务配置当前值（需 X-Internal-Key）。
+    密钥类仍仅用环境变量，不在此表。
+    """
+    if not _require_internal_config_key():
+        return api_response(403, "禁止访问")
+    try:
+        from services.app_settings import list_settings_for_admin
+
+        return api_response(message="ok", data=list_settings_for_admin())
+    except Exception as ex:
+        return api_response(500, f"获取失败: {ex}")
+
+
+@bp.route("/api/internal/system_setting", methods=["PUT"])
+def internal_put_system_setting():
+    """
+    运维/后台更新 system_setting（需 INTERNAL_CONFIG_KEY + 请求头 X-Internal-Key）。
+    key 须为 settings_catalog 中已登记项；value 类型与 catalog 一致（JSON 可传对象或字符串）。
+    """
+    if not _require_internal_config_key():
+        return api_response(403, "禁止访问")
+
+    body = request.get_json(silent=True) or {}
+    key = body.get("key")
+    value = body.get("value")
+    from settings_catalog import SETTINGS_CATALOG
+
+    if key not in SETTINGS_CATALOG:
+        return api_response(400, f"未知 key，可选: {list(SETTINGS_CATALOG.keys())}")
+    try:
+        from services.app_settings import set_setting
+
+        stored = set_setting(key, value, commit=True)
+    except (ValueError, KeyError, json.JSONDecodeError) as ex:
+        return api_response(400, str(ex))
+    except Exception as ex:
+        return api_response(500, f"写入失败: {ex}")
+    return api_response(message="已更新", data={"key": key, "value": stored})
+
+
+@bp.route("/api/internal/jobs/backfill_order_settlements", methods=["POST"])
+def internal_backfill_order_settlements_job():
+    """
+    为 status=4 且尚无 order_settlement 的订单补记分账（需 X-Internal-Key）。
+    分账时间优先取确认收货时间线，便于历史区间报表。
+    """
+    expect = current_app.config.get("INTERNAL_CONFIG_KEY") or ""
+    if not expect or request.headers.get("X-Internal-Key") != expect:
+        return api_response(403, "禁止访问")
+    try:
+        from services.order_settlement import (
+            backfill_missing_settlements_for_completed_orders,
+        )
+
+        n = backfill_missing_settlements_for_completed_orders(
+            commit=True, notify_console_flag=False
+        )
+    except Exception as ex:
+        return api_response(500, f"执行失败: {ex}")
+    return api_response(message="ok", data={"settlements_created": n})
+
+
+@bp.route("/api/internal/jobs/expire_group_orders", methods=["POST"])
+def internal_expire_group_orders_job():
+    """立即执行拼单超时扫描（需 X-Internal-Key，与 INTERNAL_CONFIG_KEY 一致）。"""
+    expect = current_app.config.get("INTERNAL_CONFIG_KEY") or ""
+    if not expect or request.headers.get("X-Internal-Key") != expect:
+        return api_response(403, "禁止访问")
+    try:
+        from services.group_order_expiry import expire_stale_group_orders
+
+        n = expire_stale_group_orders()
+    except Exception as ex:
+        return api_response(500, f"执行失败: {ex}")
+    return api_response(message="ok", data={"closed_group_orders": n})
 
 
 # 商家分类（用于 wxapp/home.js 加载分类导航）

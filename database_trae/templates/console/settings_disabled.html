@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>全局配置管理台未启用</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #333; }
+    code { background: #f3f4f6; padding: 0.15rem 0.35rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>管理台未启用</h1>
+  <p>请至少配置以下环境变量之一后再访问：</p>
+  <ul>
+    <li><code>SETTINGS_CONSOLE_PASSWORD</code> — 仅用于本 Web 管理台登录；或</li>
+    <li><code>INTERNAL_CONFIG_KEY</code> — 若未设置上一项，将复用该密钥作为管理台口令（与内部 API 一致）。</li>
+  </ul>
+  <p>修改环境变量后重启进程。</p>
+</body>
+</html>

@@ -9,32 +9,37 @@
           mode="selector" 
           range="{{periodOptions}}" 
           range-key="name"
-          value="{{period}}" 
+          value="{{periodIndex}}" 
           bindchange="onPeriodChange">
           <view class="picker-text">
-            {{periodOptions[period === 'day' ? 0 : period === 'week' ? 1 : period === 'month' ? 2 : 3].name}}
+            {{periodOptions[periodIndex].name}}
           </view>
         </picker>
       </view>
       
-      <view class="filter-item">
-        <text>开始日期:</text>
-        <picker 
-          mode="date" 
-          value="{{dateStart}}" 
-          bindchange="onDateStartChange">
-          <view class="picker-text">{{dateStart || '请选择'}}</view>
-        </picker>
-      </view>
-      
-      <view class="filter-item">
-        <text>结束日期:</text>
-        <picker 
-          mode="date" 
-          value="{{dateEnd}}" 
-          bindchange="onDateEndChange">
-          <view class="picker-text">{{dateEnd || '请选择'}}</view>
-        </picker>
+      <block wx:if="{{period !== 'all'}}">
+        <view class="filter-item">
+          <text>开始日期:</text>
+          <picker 
+            mode="date" 
+            value="{{dateStart}}" 
+            bindchange="onDateStartChange">
+            <view class="picker-text">{{dateStart || '请选择'}}</view>
+          </picker>
+        </view>
+        
+        <view class="filter-item">
+          <text>结束日期:</text>
+          <picker 
+            mode="date" 
+            value="{{dateEnd}}" 
+            bindchange="onDateEndChange">
+            <view class="picker-text">{{dateEnd || '请选择'}}</view>
+          </picker>
+        </view>
+      </block>
+      <view wx:else class="filter-item filter-hint">
+        <text class="hint-text">全部：不按日期筛选；销售额含已接单、已配送、已确认收货，不含待接单与已取消。</text>
       </view>
     </view>
     
@@ -42,22 +47,27 @@
       <view class="section-title">销售概览</view>
       <view class="stat-card">
         <view class="stat-item">
-          <text class="stat-label">总销售额:</text>
+          <text class="stat-label">销售额:</text>
           <text class="stat-value">¥{{statistics.total_sales || 0}}</text>
         </view>
         
         <view class="stat-item">
-          <text class="stat-label">订单总数:</text>
+          <text class="stat-label">应收款:</text>
+          <text class="stat-value">¥{{statistics.receivable_amount || 0}}</text>
+        </view>
+        
+        <view class="stat-item">
+          <text class="stat-label">已收款:</text>
+          <text class="stat-value">¥{{statistics.received_amount || 0}}</text>
+        </view>
+        
+        <view class="stat-item">
+          <text class="stat-label">订单数:</text>
           <text class="stat-value">{{statistics.total_orders || 0}}单</text>
         </view>
         
         <view class="stat-item">
-          <text class="stat-label">拼单总数:</text>
-          <text class="stat-value">{{statistics.group_order_count || 0}}单</text>
-        </view>
-        
-        <view class="stat-item">
-          <text class="stat-label">平均订单金额:</text>
+          <text class="stat-label">订单均价:</text>
           <text class="stat-value">¥{{statistics.average_order_value || 0}}</text>
         </view>
       </view>
@@ -65,6 +75,7 @@
     
     <view class="popular-items-section">
       <view class="section-title">热门菜品</view>
+      <view class="popular-subtitle">销售额 TOP3</view>
       <view class="popular-list">
         <view class="list-header">
           <text class="col-rank">排名</text>
@@ -73,14 +84,35 @@
           <text class="col-amount">销售额</text>
         </view>
         
-        <view class="list-item" wx:for="{{popularItems}}" wx:key="food_id">
+        <view class="list-item" wx:for="{{popularByAmount}}" wx:key="food_id">
           <text class="col-rank">{{index + 1}}</text>
           <text class="col-name">{{item.food_name}}</text>
           <text class="col-count">{{item.sales_count}}</text>
           <text class="col-amount">¥{{item.sales_amount}}</text>
         </view>
         
-        <view class="empty-tip" wx:if="{{popularItems.length === 0}}">
+        <view class="empty-tip" wx:if="{{popularByAmount.length === 0}}">
+          暂无销售数据
+        </view>
+      </view>
+
+      <view class="popular-subtitle popular-subtitle-spaced">销量 TOP3</view>
+      <view class="popular-list">
+        <view class="list-header">
+          <text class="col-rank">排名</text>
+          <text class="col-name">菜品名称</text>
+          <text class="col-count">销量</text>
+          <text class="col-amount">销售额</text>
+        </view>
+        
+        <view class="list-item" wx:for="{{popularByQuantity}}" wx:key="food_id">
+          <text class="col-rank">{{index + 1}}</text>
+          <text class="col-name">{{item.food_name}}</text>
+          <text class="col-count">{{item.sales_count}}</text>
+          <text class="col-amount">¥{{item.sales_amount}}</text>
+        </view>
+        
+        <view class="empty-tip" wx:if="{{popularByQuantity.length === 0}}">
           暂无销售数据
         </view>
       </view>

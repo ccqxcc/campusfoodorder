@@ -73,4 +73,5 @@
     <text class="agreement-text">支付即表示您同意《支付服务协议》和《隐私政策》</text>
     <text class="mock-notice">(当前为模拟支付，点击确认支付后将直接视为支付成功)</text>
   </view>
+  <quick-home />
 </view>

@@ -30,7 +30,9 @@ from models import (  # noqa: E402
     Order,
     OrderItem,
     OrderRating,
+    OrderSettlement,
     OrderTimeline,
+    SystemSetting,
     User,
     UserFavoriteMerchant,
 )
@@ -57,5 +59,7 @@ __all__ = [
     "OrderItem",
     "OrderTimeline",
     "OrderRating",
+    "OrderSettlement",
+    "SystemSetting",
     "UserFavoriteMerchant",
 ]

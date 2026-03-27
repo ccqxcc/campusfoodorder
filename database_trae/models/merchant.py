@@ -22,6 +22,8 @@ class Merchant(db.Model):
     status = db.Column(db.Integer, default=1)
     min_price = db.Column(db.Float, default=0)
     delivery_fee = db.Column(db.Float, default=0)
+    # 用户确认收货后累加的可结算菜款净额（已扣平台佣金）
+    balance = db.Column(db.Float, default=0, nullable=False)
     category = db.Column(db.String(50), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
 

@@ -1,0 +1,137 @@
+{% extends "console/base.html" %}
+{% block title %}拼单账务信息{% endblock %}
+{% block body %}
+<div id="live-toast"></div>
+<h1>拼单账务信息</h1>
+<p class="help">本页只展示已有 <strong>order_settlement</strong> 记录的单据（按 <code>created_at</code> 落区间）。缺历史流水可先「补全历史分账」。<strong>「查询汇总」</strong>：须带表单参数 <code>range_query=1</code>（已内置于下方表单）；<strong>开始/结束日期均留空</strong>并提交 → 后台按全时间范围汇总<strong>全部</strong>分账记录（2000-01-01～2100-12-31 UTC 边界）。填写起止则为东八区日历区间（仍受单次最长 732 天限制）。上方「本日/本周/本月」为快捷入口，不经过该表单。</p>
+
+<div class="card">
+  <h2 style="font-size:1.05rem;margin-top:0;">自定义时间范围查询（汇总历史与当前分账）</h2>
+  <form method="get" class="query-form" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin-top:0.5rem;">
+    <input type="hidden" name="range_query" value="1"/>
+    <div>
+      <label for="fin-start">开始日期</label>
+      <input type="date" id="fin-start" name="start_date" value="{{ form_start_date }}"/>
+    </div>
+    <div>
+      <label for="fin-end">结束日期</label>
+      <input type="date" id="fin-end" name="end_date" value="{{ form_end_date }}"/>
+    </div>
+    <button type="submit" class="btn btn-primary">查询汇总</button>
+    <a href="{{ url_for('console_finance.settlements_page', period='day') }}" class="btn btn-ghost">重置为今日</a>
+  </form>
+  <p class="help" style="margin-bottom:0;">留空两侧日期 = 全量；填写则东八区自然日（含端点），单次跨度最多 732 天。</p>
+  <form method="post" action="{{ url_for('console_finance.backfill_settlements_action') }}" style="margin-top:0.75rem;" onsubmit="return confirm('为所有「已完成」但缺少分账流水的订单补录分账并调整商家余额？\n分账时间将尽量用订单时间线中的确认收货时间。');">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}"/>
+    <input type="hidden" name="return_all" value="{{ '1' if period == 'all' else '0' }}"/>
+    <input type="hidden" name="return_start" value="{{ form_start_date }}"/>
+    <input type="hidden" name="return_end" value="{{ form_end_date }}"/>
+    <button type="submit" class="btn btn-ghost">补全历史分账记录（已完成无流水）</button>
+  </form>
+</div>
+
+<div class="tabs">
+  <a href="{{ url_for('console_finance.settlements_page', period='day') }}" class="{{ 'active' if period == 'day' else '' }}">本日</a>
+  <a href="{{ url_for('console_finance.settlements_page', period='week') }}" class="{{ 'active' if period == 'week' else '' }}">本周</a>
+  <a href="{{ url_for('console_finance.settlements_page', period='month') }}" class="{{ 'active' if period == 'month' else '' }}">本月</a>
+</div>
+
+<p class="help">当前范围：<strong>{{ period_label }}</strong></p>
+<p class="help mono" style="margin-top:-0.5rem;">UTC：{{ start_utc.isoformat(sep=' ', timespec='seconds') }} ～ {{ end_utc.isoformat(sep=' ', timespec='seconds') }}</p>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="val">{{ totals.count }}</div>
+    <div class="lbl">分账单数</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(totals.sum_merchant_price) }}</div>
+    <div class="lbl">商家标价合计（菜价）</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(totals.sum_student_paid) }}</div>
+    <div class="lbl">学生付款合计</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(totals.sum_delivery) }}</div>
+    <div class="lbl">快递分摊合计</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(totals.sum_commission) }}</div>
+    <div class="lbl">平台佣金合计</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(totals.sum_merchant_net) }}</div>
+    <div class="lbl">商家实收合计</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-size:1.05rem;margin-top:0;">分账明细（当前所选时间范围）</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>分账时间</th>
+        <th>订单</th>
+        <th>商家</th>
+        <th class="num">商家标价(菜价)</th>
+        <th class="num">学生付款</th>
+        <th class="num">快递分摊</th>
+        <th class="num">平台佣金</th>
+        <th class="num">商家实收</th>
+        <th class="num">佣金%</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono">{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td class="mono">#{{ r.order_id }}</td>
+        <td>{{ r.merchant_name }}</td>
+        <td class="num">{{ "%.2f"|format(r.merchant_price) }}</td>
+        <td class="num">{{ "%.2f"|format(r.student_paid) }}</td>
+        <td class="num">{{ "%.2f"|format(r.delivery_share) }}</td>
+        <td class="num">{{ "%.2f"|format(r.platform_commission) }}</td>
+        <td class="num">{{ "%.2f"|format(r.merchant_net) }}</td>
+        <td class="num">{{ "%.2f"|format(r.commission_rate_percent) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="help">本周期暂无分账记录</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  var url = proto + '//' + location.host + '/ws/console';
+  var ws;
+  var reloadTimer;
+  function connect(){
+    try { ws = new WebSocket(url); } catch(e){ return; }
+    ws.onmessage = function(ev){
+      try {
+        var o = JSON.parse(ev.data);
+        if (o.event !== 'order_settlement_updated') return;
+        var el = document.getElementById('live-toast');
+        var oid = (o.data && o.data.order_id) != null ? o.data.order_id : '';
+        if (el) {
+          el.style.display = 'block';
+          el.textContent = '分账信息已更新（订单 #' + oid + '），刷新页面以查看最新数据…';
+        }
+        if (reloadTimer) clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(function(){ location.reload(); }, 800);
+      } catch(e) {}
+    };
+    ws.onclose = function(){
+      ws = null;
+      setTimeout(connect, 5000);
+    };
+  }
+  connect();
+})();
+</script>
+{% endblock %}

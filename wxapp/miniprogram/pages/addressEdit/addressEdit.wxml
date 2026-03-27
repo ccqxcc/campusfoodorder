@@ -51,4 +51,5 @@
     <button form-type="submit" type="primary" class="save-btn">保存地址</button>
     <button wx:if="{{formData.id}}" type="warn" bindtap="deleteAddressOnEditPage" class="delete-btn">删除地址</button>
   </form>
+  <quick-home />
 </view> 

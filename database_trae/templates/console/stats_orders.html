@@ -1,0 +1,83 @@
+{% extends "console/base.html" %}
+{% block title %}拼单业务统计{% endblock %}
+{% block body %}
+<h1>拼单业务统计</h1>
+<p class="help">汇总与状态分布按订单 <strong>创建时间</strong>（<code>Order.created_at</code>）。「查询汇总」表单含 <code>range_query=1</code>；<strong>起止日期均留空</strong>并提交 → 统计<strong>全部</strong>订单（2000～2100 UTC 边界）。填写日期为东八区区间（单次最长 732 天）。金额口径 <code>total_price</code>（含配送费）。</p>
+
+<div class="card">
+  <h2 style="font-size:1.05rem;margin-top:0;">自定义时间范围查询（汇总历史与当前订单）</h2>
+  <form method="get" class="query-form" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin-top:0.5rem;">
+    <input type="hidden" name="range_query" value="1"/>
+    <div>
+      <label for="rq-start">开始日期</label>
+      <input type="date" id="rq-start" name="start_date" value="{{ form_start_date }}"/>
+    </div>
+    <div>
+      <label for="rq-end">结束日期</label>
+      <input type="date" id="rq-end" name="end_date" value="{{ form_end_date }}"/>
+    </div>
+    <button type="submit" class="btn btn-primary">查询汇总</button>
+    <a href="{{ url_for('console_statistics.stats_page', period='day') }}" class="btn btn-ghost">重置为今日</a>
+  </form>
+  <p class="help" style="margin-bottom:0;">留空两侧日期 = 全量订单统计；填写则东八区自然日（含端点），单次跨度上限 732 天。</p>
+</div>
+
+<div class="tabs">
+  <a href="{{ url_for('console_statistics.stats_page', period='day') }}" class="{{ 'active' if period == 'day' else '' }}">本日</a>
+  <a href="{{ url_for('console_statistics.stats_page', period='week') }}" class="{{ 'active' if period == 'week' else '' }}">本周</a>
+  <a href="{{ url_for('console_statistics.stats_page', period='month') }}" class="{{ 'active' if period == 'month' else '' }}">本月</a>
+</div>
+
+<p class="help">当前范围：<strong>{{ period_label }}</strong></p>
+<p class="help mono" style="margin-top:-0.5rem;">UTC：{{ start_utc.isoformat(sep=' ', timespec='seconds') }} ～ {{ end_utc.isoformat(sep=' ', timespec='seconds') }}</p>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="val">{{ entities.merchants }}</div>
+    <div class="lbl">全库注册商家数</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ entities.users }}</div>
+    <div class="lbl">全库注册用户（学生）</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ entities_range.merchants_with_orders }}</div>
+    <div class="lbl">有订单的商家数</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ entities_range.users_with_orders }}</div>
+    <div class="lbl">有订单的学生数</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ breakdown.total_orders }}</div>
+    <div class="lbl">订单数</div>
+  </div>
+  <div class="kpi">
+    <div class="val">{{ "%.2f"|format(breakdown.total_amount) }}</div>
+    <div class="lbl">订单金额（元）</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-size:1.05rem;margin-top:0;">按状态分布（当前所选时间范围）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>状态</th>
+        <th class="num">单量</th>
+        <th class="num">金额（元）</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in breakdown.rows %}
+      <tr>
+        <td>{{ r.title }}</td>
+        <td class="num">{{ r.count }}</td>
+        <td class="num">{{ "%.2f"|format(r.amount) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="help" style="margin-bottom:0;">「拼单中」指仍处在拼团招募阶段（<code>GroupOrder.status = 0</code>）的关联订单；其后各列对应 <code>Order.status</code>：0 待支付、1 待接单、2 已接单、3 已配送、4 已完成、5 已取消。</p>
+</div>
+{% endblock %}

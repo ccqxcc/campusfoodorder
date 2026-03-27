@@ -1,0 +1,16 @@
+{% extends "console/base.html" %}
+{% block title %}登录{% endblock %}
+{% block body %}
+<div class="card" style="max-width: 400px; margin: 2rem auto;">
+  <h1>全局配置管理台</h1>
+  <p class="help">使用环境变量 <code>SETTINGS_CONSOLE_PASSWORD</code> 登录；若未单独设置，则与 <code>INTERNAL_CONFIG_KEY</code> 相同。</p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}"/>
+    <label for="password">管理口令</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required autofocus/>
+    <div style="margin-top: 1rem;">
+      <button type="submit" class="btn btn-primary">进入</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

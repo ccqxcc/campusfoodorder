@@ -64,4 +64,5 @@
       <text class="empty-text">没有找到符合条件的商家</text>
     </view>
   </view>
+  <quick-home />
 </view> 

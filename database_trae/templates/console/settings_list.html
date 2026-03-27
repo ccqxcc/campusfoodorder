@@ -1,0 +1,30 @@
+{% extends "console/base.html" %}
+{% block title %}配置列表{% endblock %}
+{% block body %}
+<h1>全局业务配置</h1>
+<p class="help">以下项与 <code>settings_catalog</code> 一一对应；保存时经 <code>set_setting</code> 校验并写库。</p>
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>键</th>
+        <th>类型</th>
+        <th>当前值</th>
+        <th>说明</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="mono">{{ row.key }}</td>
+        <td><span class="badge">{{ row.type }}</span></td>
+        <td class="mono">{% if row.value|length > 100 %}{{ row.value[:100] }}…{% else %}{{ row.value }}{% endif %}</td>
+        <td>{{ row.description or "—" }}</td>
+        <td class="row-actions"><a class="btn btn-primary" href="{{ url_for('console_settings.setting_edit', key=row.key) }}">编辑</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

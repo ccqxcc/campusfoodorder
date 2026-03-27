@@ -43,6 +43,30 @@ def create_app():
         "REALTIME_PUBSUB_CHANNEL", "campus_food:realtime"
     )
 
+    # 业务向超时参数以 DB system_setting + settings_catalog 为准；
+    # 环境变量仅作拼单扫描间隔在极端读库失败时的兜底（见 before_request）。
+    try:
+        app.config["GROUP_ORDER_TIMEOUT_HOURS"] = float(
+            os.environ.get("GROUP_ORDER_TIMEOUT_HOURS", "24")
+        )
+    except ValueError:
+        app.config["GROUP_ORDER_TIMEOUT_HOURS"] = 24.0
+    try:
+        app.config["GROUP_EXPIRE_CHECK_INTERVAL_SEC"] = int(
+            os.environ.get("GROUP_EXPIRE_CHECK_INTERVAL_SEC", "120")
+        )
+    except ValueError:
+        app.config["GROUP_EXPIRE_CHECK_INTERVAL_SEC"] = 120
+    app.config["INTERNAL_CONFIG_KEY"] = (
+        os.environ.get("INTERNAL_CONFIG_KEY") or ""
+    ).strip()
+    # Web 全局配置管理台登录口令：优先 SETTINGS_CONSOLE_PASSWORD，否则与同 INTERNAL_CONFIG_KEY 复用（便于运维单一密钥）
+    _console_pw = (os.environ.get("SETTINGS_CONSOLE_PASSWORD") or "").strip()
+    if not _console_pw:
+        _console_pw = app.config["INTERNAL_CONFIG_KEY"]
+    app.config["SETTINGS_CONSOLE_PASSWORD"] = _console_pw
+    app.config["PERMANENT_SESSION_LIFETIME"] = datetime.timedelta(hours=8)
+
     db.init_app(app)
 
     # 注册模型元数据（须在 create_all 之前）
@@ -105,6 +129,7 @@ def create_app():
     <body>
         <h1>校园外卖拼单平台 API 服务</h1>
         <p>后端服务已正常运行。大部分 <code>/api/...</code> 接口需要携带登录获取的 Bearer Token。</p>
+        <p>Web 管理台（需口令）：<a href="/console/settings/">全局业务配置</a> · <a href="/console/stats/">拼单业务统计</a> · <a href="/console/finance/">拼单账务信息</a></p>
         <p><a href="/api/docs">OpenAPI 文档（Redoc）</a> · <a href="/api/openapi.json">openapi.json</a></p>
         <p>多 worker WebSocket：设置环境变量 <code>REDIS_URL</code>（如 <code>redis://127.0.0.1:6379/0</code>）；gunicorn 建议 <code>preload_app=False</code> 或在 fork 后各 worker 独立建连。</p>
 
@@ -143,5 +168,29 @@ def create_app():
     @app.errorhandler(500)
     def handle_internal_server_error(err):
         return api_response(code=500, message="服务器内部错误，请稍后重试")
+
+    import time as _time
+
+    @app.before_request
+    def _throttled_expire_stale_group_orders():
+        if app.config.get("TESTING"):
+            return
+        try:
+            from services.app_settings import get_setting
+
+            interval = int(get_setting("group_expire_check_interval_sec"))
+        except Exception:
+            interval = int(app.config.get("GROUP_EXPIRE_CHECK_INTERVAL_SEC", 120))
+        now = _time.monotonic()
+        last = getattr(app, "_group_expire_last_mono", 0.0)
+        if now - last < interval:
+            return
+        app._group_expire_last_mono = now
+        try:
+            from services.group_order_expiry import expire_stale_group_orders
+
+            expire_stale_group_orders()
+        except Exception as ex:
+            print(f"[expire_stale_group_orders] {ex}")
 
     return app

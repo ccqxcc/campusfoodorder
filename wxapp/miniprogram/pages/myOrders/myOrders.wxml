@@ -9,7 +9,7 @@
       <view class="tab-item {{currentTab === 'pending_delivery' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending_delivery">待配送</view>
       <view class="tab-item {{currentTab === 'delivering' ? 'active' : ''}}" bindtap="switchTab" data-tab="delivering">配送中</view>
       <view class="tab-item {{currentTab === 'awaiting_rating' ? 'active' : ''}}" bindtap="switchTab" data-tab="awaiting_rating">待评价</view>
-      <view class="tab-item {{currentTab === 'completed' ? 'active' : ''}}" bindtap="switchTab" data-tab="completed">已完成</view>
+      <view class="tab-item {{currentTab === 'cancelled' ? 'active' : ''}}" bindtap="switchTab" data-tab="cancelled">已取消</view>
     </view>
   </scroll-view>
 
@@ -75,4 +75,5 @@
     <text class="empty-text">暂无相关订单</text>
     <button class="go-shopping-btn" bindtap="navigateToHome">去逛逛</button>
   </view>
+  <quick-home />
 </view>

@@ -23,6 +23,11 @@
 
   <!-- 常用功能 -->
   <view class="section-card menu-section">
+    <view class="menu-item" bindtap="navigateToConsumptionStatistics">
+      <image class="menu-icon" src="/images/empty-order.png"></image>
+      <text class="menu-name">消费统计</text>
+      <text class="arrow">></text>
+    </view>
     <view class="menu-item" bindtap="navigateToAddress">
       <image class="menu-icon" src="/images/address.png"></image>
       <text class="menu-name">地址管理</text>
@@ -51,4 +56,5 @@
   <view class="logout-button-wrapper" wx:if="{{hasUserInfo}}">
     <button class="logout-btn" bindtap="logout">退出登录</button>
   </view>
+  <quick-home />
 </view>

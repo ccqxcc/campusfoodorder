@@ -7,8 +7,9 @@ WebSocket 轻量推送层（商家端 / 用户端订阅）。
 每个进程只向「本进程内」已注册的 WebSocket 连接发送，从而跨 gunicorn worker 送达客户端。
 
 推送事件：
-- order_created: 新订单创建/拼单支付成功后生成订单
-- order_status_changed: 订单状态变化（商家/用户侧可订阅）
+    - order_created: 新订单创建/拼单支付成功后生成订单
+    - order_status_changed: 订单状态变化（商家/用户侧可订阅）
+    - order_settlement_updated: 订单分账新增或后台修改（Web 管理台 /ws/console 订阅）
 """
 
 import json
@@ -16,7 +17,7 @@ import os
 import threading
 
 import jwt
-from flask import current_app, request
+from flask import current_app, request, session
 from flask_sock import Sock
 
 sock = Sock()
@@ -30,6 +31,8 @@ _subscriber_lock = threading.Lock()
 _merchant_connections = {}
 # user_id -> set(ws)
 _user_connections = {}
+# Web 管理台账务页等，凭会话登录；见 /ws/console
+_console_connections = set()
 _lock = threading.Lock()
 
 
@@ -100,6 +103,8 @@ def init_realtime_bus(app):
                     if uid is None:
                         continue
                     _deliver_local_user(int(uid), env.get("body"))
+                elif scope == "console":
+                    _deliver_local_console(env.get("body"))
 
         t = threading.Thread(target=_listen, name="realtime-redis-sub", daemon=True)
         t.start()
@@ -219,6 +224,58 @@ def user_ws(ws):
                     _user_connections.pop(user_id, None)
 
 
+@sock.route("/ws/console")
+def console_ws(ws):
+    """
+    管理台 WebSocket（拼单账务等实时刷新）。
+    依赖浏览器已登录管理台（Cookie 会话 settings_console_ok），同站连接自动携带。
+    """
+    if not current_app.config.get("SETTINGS_CONSOLE_PASSWORD"):
+        try:
+            ws.close()
+        except Exception:
+            pass
+        return
+    if not session.get("settings_console_ok"):
+        try:
+            ws.close()
+        except Exception:
+            pass
+        return
+
+    with _lock:
+        _console_connections.add(ws)
+
+    try:
+        ws.send(json.dumps({"event": "connected", "data": {"scope": "console"}}))
+        while True:
+            msg = ws.receive()
+            if msg is None:
+                break
+            if msg == "ping":
+                try:
+                    ws.send(json.dumps({"event": "pong"}))
+                except Exception:
+                    pass
+    finally:
+        with _lock:
+            if ws in _console_connections:
+                _console_connections.discard(ws)
+
+
+def _deliver_local_console(message: str):
+    if not message:
+        return
+    with _lock:
+        targets = list(_console_connections)
+    for conn in targets:
+        try:
+            conn.send(message)
+        except Exception:
+            with _lock:
+                _console_connections.discard(conn)
+
+
 def _deliver_local_merchant(merchant_id: int, message: str):
     if not message:
         return
@@ -298,3 +355,22 @@ def notify_user(user_id: int, event: str, data: dict):
     _deliver_local_user(uid, message)
     if _redis_client and _pubsub_channel:
         _publish_redis("user", uid, message)
+
+
+def notify_console(event: str, data: dict):
+    """
+    向所有已连接的 Web 管理台客户端推送（分账更新等）。
+    多实例时经 Redis 广播；本 worker 在发布前已对当前进程连接直发，
+    订阅线程通过 origin_pid 忽略回环。
+    """
+    message = json.dumps({"event": event, "data": data})
+    _deliver_local_console(message)
+    if not _redis_client or not _pubsub_channel:
+        return
+    envelope = json.dumps(
+        {"scope": "console", "body": message, "origin_pid": os.getpid()}
+    )
+    try:
+        _redis_client.publish(_pubsub_channel, envelope)
+    except Exception:
+        pass

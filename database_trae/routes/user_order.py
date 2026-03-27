@@ -22,6 +22,10 @@ from models import (
 )
 
 from realtime import notify_merchant
+from routes.merchant_statistics import (
+    _sales_datetime_window,
+    _validate_optional_range_strings,
+)
 
 bp = Blueprint("user_order", __name__)
 
@@ -343,6 +347,10 @@ def confirm_order(order_id):
     # 更新订单状态
     order.status = 4  # 已完成
 
+    from services.order_settlement import apply_settlement_on_confirm_receive
+
+    settlement = apply_settlement_on_confirm_receive(order)
+
     # 添加时间线记录
     timeline = OrderTimeline(
         order_id=order.id,
@@ -351,6 +359,20 @@ def confirm_order(order_id):
     )
     db.session.add(timeline)
     db.session.commit()
+
+    if settlement is not None:
+        from services.order_settlement import notify_console_settlement_updated
+
+        notify_console_settlement_updated(settlement)
+
+    st_payload = None
+    if settlement is not None:
+        st_payload = {
+            'food_subtotal': settlement.food_subtotal,
+            'commission_rate_percent': settlement.commission_rate_percent,
+            'commission_amount': settlement.commission_amount,
+            'merchant_credited': settlement.merchant_payable,
+        }
 
     # 推送商家：用户确认收到，订单状态变更为已完成
     notify_merchant(
@@ -362,7 +384,8 @@ def confirm_order(order_id):
     return api_response(message='确认成功', data={
         'order_id': order.id,
         'status': order.status,
-        'status_text': order.status_text
+        'status_text': order.status_text,
+        'settlement': st_payload,
     })
 
 # 评价订单
@@ -590,6 +613,17 @@ def create_group_order_payment(
     if group_order.status == 3:  # 已取消
         return api_response(400, '该拼单已取消，无法支付')
 
+    from services.group_order_expiry import (
+        get_group_order_timeout_hours,
+        group_order_effective_expiry_at,
+    )
+
+    eff = group_order_effective_expiry_at(
+        group_order, get_group_order_timeout_hours()
+    )
+    if datetime.datetime.now() > eff:
+        return api_response(400, '拼单已超过有效时间，无法支付')
+
     participant = resolve_group_participant_for_payment(
         user.id, group_order_id, participant_id_hint
     )
@@ -727,6 +761,78 @@ def get_wx_payment_params():
         'sign_type': 'MD5',
         'pay_sign': uuid.uuid4().hex
     })
+
+@bp.route("/api/user/statistics/consumption", methods=["GET"])
+@token_required
+@user_required
+def get_user_consumption_statistics():
+    """
+    学生端消费统计。时间窗与商家销售统计一致（period / start_date / end_date）。
+    入账时间：coalesce(paid_at, created_at)。
+    - 拼单开支 / 拼单数量：已付款订单 status in (1,2,3,4)
+    - 待配送：status=2（与小程序「待配送」一致）
+    - 已配送：status=3（商家已配送、用户未确认收货）
+    """
+    user = g.current_user
+    period = (request.args.get("period") or "all").lower()
+    start_date_str = (request.args.get("start_date") or "").strip()
+    end_date_str = (request.args.get("end_date") or "").strip()
+
+    if period not in ("all", "day", "week", "month", "year"):
+        period = "all"
+
+    err = _validate_optional_range_strings(period, start_date_str, end_date_str)
+    if err:
+        return api_response(400, err)
+
+    if period != "all":
+        if start_date_str:
+            try:
+                datetime.datetime.strptime(start_date_str, "%Y-%m-%d")
+            except ValueError:
+                return api_response(400, "开始日期格式错误，应为YYYY-MM-DD")
+        if end_date_str:
+            try:
+                datetime.datetime.strptime(end_date_str, "%Y-%m-%d")
+            except ValueError:
+                return api_response(400, "结束日期格式错误，应为YYYY-MM-DD")
+
+    start_datetime, end_datetime = _sales_datetime_window(
+        period, start_date_str, end_date_str
+    )
+    eff_ts = func.coalesce(Order.paid_at, Order.created_at)
+
+    paid_rows = Order.query.filter(
+        Order.user_id == user.id,
+        Order.status.in_([1, 2, 3, 4]),
+        eff_ts.between(start_datetime, end_datetime),
+    ).all()
+    group_spend = sum(float(o.total_price or 0) for o in paid_rows)
+    paid_order_count = len(paid_rows)
+
+    pending_delivery_count = Order.query.filter(
+        Order.user_id == user.id,
+        Order.status == 2,
+        eff_ts.between(start_datetime, end_datetime),
+    ).count()
+
+    delivered_count = Order.query.filter(
+        Order.user_id == user.id,
+        Order.status == 3,
+        eff_ts.between(start_datetime, end_datetime),
+    ).count()
+
+    return api_response(
+        message="获取成功",
+        data={
+            "group_spend": float(group_spend),
+            "paid_order_count": paid_order_count,
+            "pending_delivery_count": pending_delivery_count,
+            "delivered_count": delivered_count,
+            "period": period,
+        },
+    )
+
 
 # 获取订单统计数据
 @bp.route('/api/orders/count', methods=['GET'])

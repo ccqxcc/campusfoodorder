@@ -3,7 +3,7 @@
 """
 
 from extensions import db
-from models import Address, FoodCategory, FoodItem, Merchant, User
+from models import Address, FoodCategory, FoodItem, Merchant, OrderSettlement, User
 
 
 def _seed_minimal_shop():
@@ -129,6 +129,76 @@ def test_user_order_merchant_accept_flow(client):
     mine = next((o for o in orders if o["id"] == order_id), None)
     assert mine is not None
     assert mine["status"] == 2
+
+
+def test_confirm_receive_settlement_and_merchant_balance(client):
+    """确认收货：菜价扣佣后入账商家 balance，并写入 order_settlement。"""
+    with client.application.app_context():
+        _seed_minimal_shop()
+
+    r = client.post(
+        "/api/user/login/password",
+        json={"username": "pytest_student", "password": "user_secret"},
+    )
+    user_token = r.get_json()["data"]["token"]
+
+    r = client.post(
+        "/api/merchant/login/password",
+        json={"username": "pytest_merchant", "password": "merchant_secret"},
+    )
+    merchant_token = r.get_json()["data"]["token"]
+
+    with client.application.app_context():
+        u = User.query.filter_by(username="pytest_student").first()
+        m = Merchant.query.filter_by(username="pytest_merchant").first()
+        food = FoodItem.query.filter_by(merchant_id=m.id).first()
+        addr = Address.query.filter_by(user_id=u.id).first()
+        mid, fid, aid = m.id, food.id, addr.id
+
+    r = client.post(
+        "/api/payment/create",
+        json={
+            "merchant_id": mid,
+            "address_id": aid,
+            "items": [{"food_id": fid, "quantity": 1}],
+            "remark": "settle",
+        },
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert r.status_code == 200
+    order_id = r.get_json()["data"]["order_id"]
+
+    r = client.post(
+        f"/api/merchant/orders/{order_id}/accept",
+        headers={"Authorization": f"Bearer {merchant_token}"},
+    )
+    assert r.status_code == 200
+
+    r = client.post(
+        f"/api/merchant/orders/{order_id}/complete",
+        headers={"Authorization": f"Bearer {merchant_token}"},
+    )
+    assert r.status_code == 200
+
+    r = client.post(
+        f"/api/orders/{order_id}/confirm",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert r.status_code == 200
+    body = r.get_json()
+    assert body["code"] == 200
+    st = body["data"].get("settlement")
+    assert st is not None
+    assert st["food_subtotal"] == 10.0
+    assert abs(st["commission_amount"] - 0.1) < 1e-6
+    assert abs(st["merchant_credited"] - 9.9) < 1e-6
+
+    with client.application.app_context():
+        row = OrderSettlement.query.filter_by(order_id=order_id).first()
+        assert row is not None
+        assert row.commission_rate_percent == 1.0
+        mer = Merchant.query.filter_by(id=mid).first()
+        assert abs(float(mer.balance) - 9.9) < 1e-6
 
 
 def test_orders_count_includes_pending_and_delivering(client):

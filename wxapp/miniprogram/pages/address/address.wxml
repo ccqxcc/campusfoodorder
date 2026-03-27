@@ -27,4 +27,5 @@
   <view class="add-address-btn-wrapper">
     <button type="primary" bindtap="navigateToAddAddress" class="add-address-btn-fixed">新增收货地址</button>
   </view>
+  <quick-home />
 </view> 

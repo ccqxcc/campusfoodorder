@@ -130,4 +130,5 @@
       登录即表示您已同意<text class="link">用户协议</text>和<text class="link">隐私政策</text>
     </view>
   </view>
+  <quick-home />
 </scroll-view>

@@ -487,17 +487,14 @@ Page({
         });
 
         wx.showToast({
-          title: '加入成功！',
+          title: '已加入拼单，请确认信息后点「去支付」',
           icon: 'success',
-          duration: 1500
+          duration: 2200
         });
 
         await this.fetchGroupOrderDetail(String(groupOrderId));
 
-        // 跳转到支付页面
-        setTimeout(() => {
-          this.goToPay();
-        }, 400);
+        // 不自动进支付页：参团者需先看清详情再主动点底部「去支付」（避免一闪即跳）
       } else {
         // API调用成功但业务失败
         wx.showToast({
@@ -594,7 +591,13 @@ Page({
           }
         } catch (e) {
           wx.hideLoading();
-          wx.showToast({ title: '网络错误', icon: 'none' });
+          // request() 在业务失败时会 reject（非断网）；仅断网/无响应时提示网络错误
+          const code = e && e.code;
+          const msg = (e && e.message) || '网络错误';
+          if (code === 0 || code === undefined) {
+            wx.showToast({ title: msg, icon: 'none', duration: 2800 });
+          }
+          // code !== 0 时 utils/api.js 已 showError，避免二次误导「网络错误」
         }
       },
     });

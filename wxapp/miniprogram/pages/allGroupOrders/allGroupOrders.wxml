@@ -52,4 +52,5 @@
   <view class="initial-loading" wx:if="{{isInitialLoading}}">
     <text>加载中...</text>
   </view>
+  <quick-home />
 </view> 

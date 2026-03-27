@@ -77,4 +77,5 @@
     <text class="no-result-text">没有找到相关结果</text>
     <text class="no-result-tip">换个关键词试试吧</text>
   </view>
+  <quick-home />
 </view>

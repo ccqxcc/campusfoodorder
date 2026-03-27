@@ -9,6 +9,8 @@ from .favorite import UserFavoriteMerchant
 from .group_order import GroupOrder, GroupOrderItem, GroupOrderParticipant
 from .merchant import FoodCategory, FoodItem, Merchant
 from .order import Order, OrderItem, OrderRating, OrderTimeline
+from .order_settlement import OrderSettlement
+from .system_setting import SystemSetting
 from .user import Address, User
 
 __all__ = [
@@ -27,5 +29,7 @@ __all__ = [
     "OrderItem",
     "OrderTimeline",
     "OrderRating",
+    "OrderSettlement",
+    "SystemSetting",
     "UserFavoriteMerchant",
 ]

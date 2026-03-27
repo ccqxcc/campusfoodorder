@@ -1,0 +1,25 @@
+{% extends "console/base.html" %}
+{% block title %}编辑 {{ key }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('console_settings.setting_list') }}">← 返回列表</a></p>
+<h1>编辑 <span class="mono">{{ key }}</span></h1>
+<div class="card">
+  <p><span class="badge">{{ spec.type }}</span>
+    {% if spec.min is defined or spec.max is defined %}
+    <span class="help">范围: {% if spec.min is defined %}≥ {{ spec.min }}{% endif %}
+      {% if spec.max is defined %} ≤ {{ spec.max }}{% endif %}</span>
+    {% endif %}
+  </p>
+  {% if spec.description %}<p class="help">{{ spec.description }}</p>{% endif %}
+  <p class="help">默认值（catalog）：<span class="mono">{{ spec.default }}</span></p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}"/>
+    <label for="value">存储值</label>
+    <textarea id="value" name="value" required>{{ value }}</textarea>
+    <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">保存</button>
+      <a class="btn btn-ghost" href="{{ url_for('console_settings.setting_list') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

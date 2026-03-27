@@ -28,6 +28,29 @@
   border-bottom: none;
 }
 
+.filter-hint {
+  display: block;
+  border-bottom: none;
+}
+
+.hint-text {
+  font-size: 24rpx;
+  color: #888;
+  line-height: 1.5;
+}
+
+.popular-subtitle {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 600;
+  margin: 16rpx 0 12rpx;
+  padding-left: 12rpx;
+}
+
+.popular-subtitle-spaced {
+  margin-top: 36rpx;
+}
+
 .picker-text {
   color: #1aad19;
 }

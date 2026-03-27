@@ -26,7 +26,8 @@ Page({
       'pending_delivery': { status: 2 },
       'delivering': { status: 3 },
       'awaiting_rating': { pending_rating: 1 },
-      'completed': { rated_only: 1 }
+      // 已取消：个人取消、商家取消、系统/团长取消、拼单超时等，统一 status=5
+      'cancelled': { status: 5 }
     }
   },
   
@@ -36,6 +37,7 @@ Page({
     // 兼容旧入口：原「待配送」含待接单，现拆成待接单 / 待配送
     if (tab === 'undelivered') tab = 'pending_accept';
     if (tab === 'unpaid') tab = 'all';
+    if (tab === 'completed') tab = 'cancelled';
     if (tab && this.data.tabToApiParams[tab]) {
       initialTab = tab;
     }
@@ -552,6 +554,15 @@ Page({
         const payload = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
         const event = payload && payload.event;
         const data = payload && payload.data;
+        if (event === 'group_order_expired') {
+          wx.showToast({
+            title: (data && data.message) ? String(data.message).slice(0, 36) : '拼单已超时取消',
+            icon: 'none',
+            duration: 3000
+          });
+          this.refreshOrders();
+          return;
+        }
         if (event !== 'order_status_changed' || !data || data.order_id == null) return;
 
         const targetId = String(data.order_id);

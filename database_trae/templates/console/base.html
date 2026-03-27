@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}管理台{% endblock %} · 校园拼单</title>
+  <style>
+    :root { --bg: #f4f6f9; --card: #fff; --text: #1a1a2e; --muted: #5c6370; --primary: #2563eb; --border: #e2e8f0; --err: #dc2626; --ok: #059669; }
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    header a { color: var(--primary); text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+    header .nav-inline a { margin-right: 0.75rem; }
+    header .nav-inline a.active { font-weight: 650; color: var(--text); }
+    main { max-width: 1024px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    h1 { font-size: 1.35rem; margin: 0 0 1rem; font-weight: 650; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .02em; }
+    tr:hover td { background: #fafbfc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, monospace; font-size: 0.85rem; word-break: break-all; }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 6px; font-size: 0.75rem; background: #e0e7ff; color: #3730a3; }
+    .flash { padding: 0.65rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .flash.error { background: #fef2f2; color: var(--err); border: 1px solid #fecaca; }
+    .flash.success { background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    input[type="password"], textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+    textarea { min-height: 180px; font-family: ui-monospace, monospace; }
+    .btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .help { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+    .row-actions { white-space: nowrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .kpi .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .tabs { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tabs a { padding: 0.4rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card); }
+    .tabs a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #live-toast { display: none; margin-bottom: 1rem; padding: 0.65rem 1rem; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>校园拼单 · 管理台</strong>
+    {% if session.get('settings_console_ok') %}
+    <span class="nav-inline" style="margin-left:1rem;">
+      <a href="{{ url_for('console_settings.setting_list') }}" class="{{ nav_settings|default('') }}">全局业务配置</a>
+      <a href="{{ url_for('console_statistics.stats_page', period='day') }}" class="{{ nav_stats|default('') }}">拼单业务统计</a>
+      <a href="{{ url_for('console_finance.settlements_page', period='day') }}" class="{{ nav_finance|default('') }}">拼单账务信息</a>
+    </span>
+    {% endif %}
+  </div>
+  <nav>
+    {% if session.get('settings_console_ok') %}
+    <a class="btn btn-ghost" href="{{ url_for('console_settings.logout') }}">退出</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

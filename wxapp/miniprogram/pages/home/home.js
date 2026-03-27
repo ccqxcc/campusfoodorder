@@ -44,7 +44,7 @@ Page({
       pending_delivery: 0,
       delivering: 0,
       awaiting_rating: 0,
-      completed: 0,
+      cancelled: 0,
       unpaid: 0
     },
 
@@ -152,7 +152,7 @@ Page({
     } else {
       this.closeHomeUserSocket();
       this.setData({
-        orderCount: { grouping: 0, pending_accept: 0, pending_delivery: 0, delivering: 0, awaiting_rating: 0, completed: 0, unpaid: 0 },
+        orderCount: { grouping: 0, pending_accept: 0, pending_delivery: 0, delivering: 0, awaiting_rating: 0, cancelled: 0, unpaid: 0 },
         recentMerchants: []
       });
     }
@@ -173,7 +173,7 @@ Page({
             pending_delivery: res.data.pending_delivery || 0,
             delivering: res.data.delivering || 0,
             awaiting_rating: res.data.awaiting_rating || 0,
-            completed: res.data.completed || 0,
+            cancelled: res.data.cancelled || 0,
             unpaid: res.data.unpaid || 0
           }
         });
@@ -941,7 +941,7 @@ Page({
       try {
         const payload = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
         const event = payload && payload.event;
-        if (event !== 'order_status_changed') return;
+        if (event !== 'order_status_changed' && event !== 'group_order_expired') return;
         this.loadOrderCount();
       } catch (e) {
         // ignore

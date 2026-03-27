@@ -13,8 +13,9 @@ from wtforms import PasswordField
 from app import app, db
 from app import User, Address, Merchant, FoodCategory, FoodItem, CartItem
 from app import GroupOrder, GroupOrderParticipant, GroupOrderItem
-from app import Order, OrderItem, OrderTimeline, OrderRating
+from app import Order, OrderItem, OrderTimeline, OrderRating, OrderSettlement
 from app import Campus, Building
+from models import SystemSetting
 
 # 设置登录管理
 login_manager = LoginManager()
@@ -113,6 +114,7 @@ class MerchantModelView(SecureModelView):
         'min_price': '起送价',
         'delivery_fee': '配送费',
         'category': '分类',
+        'balance': '可结算余额(确认收货累计)',
         'created_at': '创建时间',
         'food_categories': '菜品分类',
         'food_items': '菜品',
@@ -203,6 +205,46 @@ admin.add_view(MerchantModelView(Merchant, db.session, name='商家管理'))
 admin.add_view(FoodCategoryModelView(FoodCategory, db.session, name='菜品分类管理'))
 admin.add_view(FoodItemModelView(FoodItem, db.session, name='菜品管理'))
 admin.add_view(OrderModelView(Order, db.session, name='订单管理'))
+
+
+class OrderSettlementModelView(SecureModelView):
+    column_labels = {
+        'id': 'ID',
+        'order_id': '订单ID',
+        'merchant_id': '商家ID',
+        'food_subtotal': '菜价合计',
+        'delivery_fee': '配送费(快照)',
+        'order_total': '订单总额(快照)',
+        'commission_rate_percent': '佣金比例%',
+        'commission_amount': '佣金金额',
+        'merchant_payable': '入账商家净额',
+        'created_at': '分账时间',
+    }
+    column_list = [
+        'id',
+        'order_id',
+        'merchant_id',
+        'food_subtotal',
+        'commission_amount',
+        'merchant_payable',
+        'created_at',
+    ]
+    can_create = False
+    can_edit = True
+    can_delete = False
+
+    def after_model_change(self, form, model, is_created):
+        try:
+            from services.order_settlement import notify_console_settlement_updated
+
+            notify_console_settlement_updated(model)
+        except Exception:
+            pass
+
+
+admin.add_view(
+    OrderSettlementModelView(OrderSettlement, db.session, name='订单分账记录')
+)
 admin.add_view(SecureModelView(OrderItem, db.session, name='订单项管理'))
 admin.add_view(SecureModelView(OrderTimeline, db.session, name='订单时间线'))
 admin.add_view(SecureModelView(OrderRating, db.session, name='订单评价'))
@@ -213,6 +255,33 @@ admin.add_view(SecureModelView(GroupOrderParticipant, db.session, name='拼单�
 admin.add_view(SecureModelView(GroupOrderItem, db.session, name='拼单项'))
 admin.add_view(SecureModelView(Campus, db.session, name='校区管理'))
 admin.add_view(SecureModelView(Building, db.session, name='楼栋管理'))
+
+
+class SystemSettingModelView(SecureModelView):
+    column_labels = {
+        'id': 'ID',
+        'key': '键',
+        'value': '值',
+        'description': '说明',
+        'updated_at': '更新时间',
+    }
+    column_list = ['key', 'value', 'description', 'updated_at']
+    column_searchable_list = ['key', 'description']
+    can_create = True
+    can_delete = False
+
+    def after_model_change(self, form, model, is_created):
+        try:
+            from services.app_settings import invalidate_setting_cache
+
+            invalidate_setting_cache(getattr(model, 'key', None))
+        except Exception:
+            pass
+
+
+admin.add_view(
+    SystemSettingModelView(SystemSetting, db.session, name='全局配置(system_setting)')
+)
 
 # 登录、登出路由
 @app.route('/admin/login', methods=['GET', 'POST'])

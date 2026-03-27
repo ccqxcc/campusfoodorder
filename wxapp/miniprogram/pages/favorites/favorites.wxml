@@ -84,4 +84,5 @@
       </view>
     </scroll-view>
   </block>
+  <quick-home />
 </view> 

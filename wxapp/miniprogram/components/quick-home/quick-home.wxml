@@ -1,0 +1,3 @@
+<view wx:if="{{visible}}" class="quick-home-wrap" catchtap="onGoHome" hover-class="quick-home-hover" hover-stay-time="80">
+  <text class="quick-home-text">首页</text>
+</view>

@@ -123,12 +123,65 @@ def ensure_default_campus_buildings(app) -> None:
         print("[ensure_default_campus_buildings] 跳过或失败:", e)
 
 
+def ensure_merchant_balance_column(app) -> None:
+    """SQLite 存量库：merchant.balance（确认收货分账累计）"""
+    uri = (app.config.get("SQLALCHEMY_DATABASE_URI") or "").lower()
+    if "sqlite" not in uri:
+        return
+    try:
+        inspector = inspect(db.engine)
+        if not inspector.has_table("merchant"):
+            return
+        cols = {c["name"] for c in inspector.get_columns("merchant")}
+        with db.engine.begin() as conn:
+            if "balance" not in cols:
+                conn.execute(text("ALTER TABLE merchant ADD COLUMN balance REAL NOT NULL DEFAULT 0"))
+                print("[ensure_merchant_balance_column] 已为 merchant 增加 balance")
+    except Exception as e:
+        print("[ensure_merchant_balance_column] 跳过或失败:", e)
+
+
+def ensure_system_setting_columns(app) -> None:
+    """SQLite 存量库：为 system_setting 补充 description 列（value 在 SQLite 中已可为 TEXT）"""
+    uri = (app.config.get("SQLALCHEMY_DATABASE_URI") or "").lower()
+    if "sqlite" not in uri:
+        return
+    try:
+        inspector = inspect(db.engine)
+        if not inspector.has_table("system_setting"):
+            return
+        cols = {c["name"] for c in inspector.get_columns("system_setting")}
+        with db.engine.begin() as conn:
+            if "description" not in cols:
+                conn.execute(
+                    text("ALTER TABLE system_setting ADD COLUMN description VARCHAR(255)")
+                )
+                print("[ensure_system_setting_columns] 已为 system_setting 增加 description")
+    except Exception as e:
+        print("[ensure_system_setting_columns] 跳过或失败:", e)
+
+
+def ensure_system_settings_defaults(app) -> None:
+    """按 settings_catalog 幂等补齐 system_setting 缺省行（非 TESTING）"""
+    if app.config.get("TESTING"):
+        return
+    try:
+        from services.app_settings import seed_missing_settings
+
+        seed_missing_settings(app)
+    except Exception as e:
+        print("[ensure_system_settings_defaults] 跳过或失败:", e)
+
+
 def init_db_tables(app) -> None:
     """创建全部表并执行 SQLite 补丁"""
     with app.app_context():
         db.create_all()
+        ensure_merchant_balance_column(app)
+        ensure_system_setting_columns(app)
         ensure_user_password_auth_columns(app)
         ensure_order_group_order_participant_id(app)
         ensure_order_status_data_consistency(app)
         ensure_default_campus_buildings(app)
+        ensure_system_settings_defaults(app)
 

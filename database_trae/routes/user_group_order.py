@@ -17,10 +17,16 @@ from models import (
     GroupOrderParticipant,
     Order,
     OrderItem,
+    OrderRating,
     OrderTimeline,
 )
 
 from realtime import notify_merchant
+from services.group_order_expiry import (
+    expire_stale_group_orders,
+    get_group_order_timeout_hours,
+    group_order_effective_expiry_at,
+)
 
 bp = Blueprint("user_group_order", __name__)
 
@@ -154,6 +160,11 @@ def serialize_order_for_merchant_ws(order):
 @user_required
 def get_nearby_group_orders():
     user = g.current_user
+
+    try:
+        expire_stale_group_orders()
+    except Exception as ex:
+        print(f'[nearby] expire_stale_group_orders: {ex}')
 
     # 获取查询参数
     merchant_id = request.args.get('merchant_id', type=int)
@@ -618,9 +629,12 @@ def join_group_order(group_order_id):
     if group_order.status not in [0, 1]:
         return api_response(400, '该拼单已结束或已取消')
 
-    # 检查截止时间
-    if group_order.deadline <= datetime.datetime.now():
-        return api_response(400, '该拼单已过期')
+    # 有效截止：min(用户截止时间, 发起时间 + 系统配置超时窗口)
+    eff = group_order_effective_expiry_at(
+        group_order, get_group_order_timeout_hours()
+    )
+    if datetime.datetime.now() > eff:
+        return api_response(400, '该拼单已超过有效时间，无法加入')
 
     # 检查是否已满员（必须用 DB 计数，勿用 len(participants)：新 participant flush 后未必出现在集合中，会误判未满员导致 status 一直为 0、不 convert）
     if GroupOrderParticipant.query.filter_by(group_order_id=group_order_id).count() >= group_order.required_persons:
@@ -867,31 +881,32 @@ def cancel_group_order(group_order_id):
     if group_order.status not in [0, 1]:  # 只有拼单中或已满员的拼单可以取消
         return api_response(400, '该拼单已完成或已取消，无法取消')
 
-    if count_group_paid_participants(group_order_id) > 0:
-        return api_response(
-            400,
-            '已有席位支付成功，无法在线取消整单，如需退款请联系客服',
-        )
-
-    participant_rows = (
-        GroupOrderParticipant.query.filter_by(group_order_id=group_order_id)
-        .order_by(GroupOrderParticipant.id)
-        .all()
-    )
-    deleted_orders = set()
-    for p in participant_rows:
-        o = get_order_for_group_participant(p)
-        if o and o.id not in deleted_orders:
-            deleted_orders.add(o.id)
+    # 未成团（含「待全员支付」）：允许团长整单关闭。拼单支付当前为模拟，会产生 status>=1 的子订单；
+    # 若仅以「是否已付」拦截会与「未真实付款但已点确认支付」的体验矛盾，故按 group_order_id 清掉关联单。
+    try:
+        linked_orders = Order.query.filter_by(group_order_id=group_order_id).all()
+        for o in linked_orders:
+            db.session.query(OrderRating).filter_by(order_id=o.id).delete()
             db.session.query(OrderItem).filter_by(order_id=o.id).delete()
             db.session.query(OrderTimeline).filter_by(order_id=o.id).delete()
             db.session.delete(o)
-        for it in list(p.items):
-            db.session.delete(it)
-        db.session.delete(p)
 
-    group_order.status = 3  # 已取消
-    db.session.commit()
+        participant_rows = (
+            GroupOrderParticipant.query.filter_by(group_order_id=group_order_id)
+            .order_by(GroupOrderParticipant.id)
+            .all()
+        )
+        for p in participant_rows:
+            for it in list(p.items):
+                db.session.delete(it)
+            db.session.delete(p)
+
+        group_order.status = 3  # 已取消
+        db.session.commit()
+    except Exception as ex:
+        db.session.rollback()
+        print(f'cancel_group_order rollback: {ex}')
+        return api_response(500, '取消拼单失败，请稍后重试')
 
     return api_response(message='取消成功', data={
         'group_order_id': group_order_id,

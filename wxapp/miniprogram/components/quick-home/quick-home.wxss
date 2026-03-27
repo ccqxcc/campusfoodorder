@@ -1,0 +1,25 @@
+/* 右上角：safe-area 为状态栏，+44px 为默认导航栏标题区高度，避免挡标题 */
+.quick-home-wrap {
+  position: fixed;
+  z-index: 9998;
+  right: 24rpx;
+  top: calc(12px + env(safe-area-inset-top) + 44px);
+  min-width: 96rpx;
+  padding: 14rpx 22rpx;
+  border-radius: 40rpx;
+  background: rgba(7, 193, 96, 0.95);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-home-text {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: 500;
+}
+
+.quick-home-hover {
+  opacity: 0.85;
+}

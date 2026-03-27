@@ -120,4 +120,5 @@
       <button class="joined-btn" open-type="share">已参团</button>
     </block>
   </view>
+  <quick-home />
 </view>

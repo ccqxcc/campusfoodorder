@@ -86,4 +86,5 @@
   <view class="bottom-actions">
     <button class="create-btn" bindtap="createGroupOrder">创建拼单</button>
   </view>
+  <quick-home />
 </view>

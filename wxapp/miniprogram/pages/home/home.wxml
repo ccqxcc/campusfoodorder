@@ -56,6 +56,10 @@
           <text class="order-quick-title">待评价</text>
           <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.awaiting_rating || 0) : '-'}}</text>
         </view>
+        <view class="order-quick-item" bindtap="navigateToOrdersByStatus" data-status="cancelled">
+          <text class="order-quick-title">已取消</text>
+          <text class="order-quick-count">{{isUserLoggedIn ? (orderCount.cancelled || 0) : '-'}}</text>
+        </view>
       </view>
     </view>
 
@@ -140,4 +144,5 @@
   <view class="back-to-top" bindtap="backToTop" wx:if="{{showBackToTop}}">
     <icon type="cancel" size="24" color="#fff"></icon>
   </view>
+  <quick-home />
 </view>

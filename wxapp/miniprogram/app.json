@@ -1,6 +1,10 @@
 {
+  "usingComponents": {
+    "quick-home": "/components/quick-home/quick-home"
+  },
   "pages": [
     "pages/home/home",
+    "pages/consumption_statistics/consumption_statistics",
     "pages/index/index",
     "pages/logs/logs",
     "pages/merchantDetail/merchantDetail",
